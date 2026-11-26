@@ -20,7 +20,8 @@ npm run build
 ```
 
 The interface is available in Turkish (default) and English. Screens so far: login and registration, accounts (balance,
-archive, delete) and categories (expense and income tabs, subcategories, colours).
+archive, delete), categories (expense and income tabs, subcategories, colours) and transactions
+(table, filters kept in the address so a link can be shared, sorting, paging, add/edit/delete).
 
 ## Setup
 

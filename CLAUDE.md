@@ -68,5 +68,5 @@ Tokens live in `frontend/src/styles/tokens.css`; components use the tokens, neve
 - Route changes: fade plus 8px slide, using View Transitions where supported, CSS otherwise.
 - Dashboard: KPI figures count up, bars rise from the bottom, the donut fills while rotating. First load only, never again when the month changes.
 - Lists: new transactions enter softly from above, deleted ones shrink away. Dialogs and toasts scale and fade in.
-- Libraries: CSS and View Transitions first. Ask the user before installing `motion`.
+- Libraries: CSS and View Transitions first. `motion` is installed (approved) and used only for list enter/exit animations; it must respect reduced motion. Ask before using it elsewhere or adding other animation libraries.
 - The charting approach (Recharts or hand-written SVG) is decided at the dashboard step.
