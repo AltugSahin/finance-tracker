@@ -748,3 +748,174 @@
     grid-area: actions;
   }
 }
+
+/* Overview */
+.muted {
+  color: var(--color-muted);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.kpi__label {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.kpi__value {
+  font-size: 1.5rem;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.chart {
+  margin: 0;
+}
+
+.chart__plot {
+  height: 16.25rem;
+}
+
+.recharts-cartesian-axis-tick-value {
+  fill: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.chart__tooltip {
+  padding: 0.5rem 0.75rem;
+  background: var(--color-card);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-raised);
+}
+
+.legend {
+  display: flex;
+  gap: 1rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.legend__income {
+  background: var(--color-income);
+}
+
+.legend__expense {
+  background: var(--color-expense);
+}
+
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.bar-rise {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: bar-rise var(--motion-page) var(--ease-enter) both;
+}
+
+.donut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.donut__plot {
+  margin: 0 auto;
+}
+
+@keyframes donut-turn {
+  from {
+    transform: rotate(-90deg);
+  }
+}
+
+/* The approved exception to transform and opacity: the ring fills with stroke-dashoffset */
+@keyframes donut-fill {
+  from {
+    stroke-dashoffset: 100;
+  }
+}
+
+.donut__plot--enter {
+  animation: donut-turn var(--motion-count) var(--ease-enter) both;
+}
+
+.donut__reveal {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  animation: donut-fill var(--motion-count) var(--ease-enter) both;
+}
+
+.donut__legend {
+  flex: 1 1 14rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.donut__legend li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+}
+
+.donut__name {
+  overflow-wrap: anywhere;
+}
+
+.donut__share {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.recent {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.recent li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 0.9375rem;
+}
+
+.recent li > .amount {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.recent__name {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}

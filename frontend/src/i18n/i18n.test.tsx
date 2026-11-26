@@ -107,8 +107,8 @@ describe('dictionaries', () => {
   })
 
   it('count correctly', () => {
-    expect(i18n.t('home.accountCount', { count: 1, lng: 'en' })).toBe('You have 1 account.')
-    expect(i18n.t('home.accountCount', { count: 2, lng: 'en' })).toBe('You have 2 accounts.')
+    expect(i18n.t('transactions.pagination.total', { count: 1, lng: 'en' })).toBe('1 transaction')
+    expect(i18n.t('transactions.pagination.total', { count: 2, lng: 'en' })).toBe('2 transactions')
   })
 })
 
