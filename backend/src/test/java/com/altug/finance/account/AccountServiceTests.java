@@ -61,6 +61,18 @@ class AccountServiceTests {
     }
 
     @Test
+    void balanceIsOpeningBalancePlusNetTransactions() {
+        Account account = new Account(7L, "Wallet", AccountType.CASH, "TRY", new BigDecimal("100.00"));
+        when(accounts.findByIdAndUserId(1L, 7L)).thenReturn(Optional.of(account));
+        when(transactions.netAmountByAccountId(1L)).thenReturn(new BigDecimal("-150.2500"));
+
+        BalanceResponse response = service.balance(7L, 1L);
+
+        assertThat(response.balance()).isEqualByComparingTo("-50.25");
+        assertThat(response.currency()).isEqualTo("TRY");
+    }
+
+    @Test
     void doesNotDeleteAnAccountWithTransactions() {
         Account account = new Account(7L, "Wallet", AccountType.CASH, "TRY", BigDecimal.ZERO);
         when(accounts.findByIdAndUserId(1L, 7L)).thenReturn(Optional.of(account));
