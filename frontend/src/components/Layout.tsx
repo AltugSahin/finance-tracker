@@ -2,6 +2,7 @@ import { NavLink, Outlet, useLocation } from 'react-router'
 import { tokenStore } from '../features/auth/tokenStore'
 import { useCurrentUser } from '../features/auth/useSession'
 import { ThemeSwitch } from '../theme/ThemeSwitch'
+import { Brand } from './Brand'
 import { Button } from './ui/Button'
 
 export function Layout() {
@@ -11,7 +12,7 @@ export function Layout() {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <span className="brand">Finans Takip</span>
+        <Brand />
         <nav className="menu" aria-label="Ana menü">
           <NavLink to="/" end viewTransition>
             Genel bakış
