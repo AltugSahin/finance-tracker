@@ -3,6 +3,8 @@
 #   columns: accepted header names, matched ignoring case. A statement needs either the
 #            "amount" column (negative = expense) or both "debit" and "credit".
 #   fallback-charset: used when the file is not valid UTF-8
+#   invert-sign: true for statements (often credit cards) that write spending as positive numbers.
+#                Only affects the "amount" column; debit and credit are unambiguous. Default false.
 app:
   import:
     profiles:
@@ -12,6 +14,7 @@ app:
         decimal-separator: ","
         grouping-separator: "."
         fallback-charset: "windows-1254"
+        invert-sign: false
         columns:
           date: ["Tarih", "İşlem Tarihi"]
           description: ["Açıklama", "İşlem Açıklaması"]
@@ -24,6 +27,7 @@ app:
         decimal-separator: "."
         grouping-separator: ","
         fallback-charset: "windows-1252"
+        invert-sign: false
         columns:
           date: ["Date", "Transaction Date"]
           description: ["Description"]

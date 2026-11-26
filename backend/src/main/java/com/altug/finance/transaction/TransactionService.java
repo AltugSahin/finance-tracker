@@ -60,10 +60,16 @@ public class TransactionService {
         Transaction transaction = find(userId, id);
         Account account = requireAccount(userId, request.accountId());
         // Existing entries of an archived account can be corrected, but none can be moved into it
-        if (!Objects.equals(transaction.getAccountId(), request.accountId())) {
+        boolean moved = !Objects.equals(transaction.getAccountId(), request.accountId());
+        if (moved) {
             requireOpen(account);
         }
         requireMatchingCategory(userId, request);
+        // Import hashes are unique per account; give it up if the target already has the same one
+        if (moved && transaction.getImportHash() != null
+                && transactions.existsByAccountIdAndImportHash(request.accountId(), transaction.getImportHash())) {
+            transaction.forgetImportHash();
+        }
         transaction.apply(request);
         return TransactionResponse.from(transactions.saveAndFlush(transaction));
     }

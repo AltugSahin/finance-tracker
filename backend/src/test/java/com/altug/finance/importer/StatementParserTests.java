@@ -79,6 +79,25 @@ class StatementParserTests {
     }
 
     @Test
+    void invertSignFlipsTheAmountColumnButNotDebitAndCredit() {
+        BankProfile base = profiles.get("generic-en");
+        BankProfile card = new BankProfile(base.delimiter(), base.datePattern(), base.decimalSeparator(),
+                base.groupingSeparator(), base.fallbackCharset(), base.columns(), true);
+        assertThat(base.invertSign()).isFalse();
+
+        byte[] signed = "Date,Description,Amount\n2026-01-01,Purchase,40\n2026-01-02,Refund,-15\n"
+                .getBytes(StandardCharsets.UTF_8);
+        assertThat(parser.parse(signed, card).rows())
+                .extracting("type", "amount")
+                .containsExactly(
+                        tuple(EXPENSE, new BigDecimal("40.00")), tuple(INCOME, new BigDecimal("15.00")));
+
+        byte[] columns = "Date,Description,Debit,Credit\n2026-01-01,Purchase,40,\n"
+                .getBytes(StandardCharsets.UTF_8);
+        assertThat(parser.parse(columns, card).rows()).extracting("type").containsExactly(EXPENSE);
+    }
+
+    @Test
     void reportsBadRowsAndKeepsTheGoodOnes() throws IOException {
         ParsedStatement result = parse("generic-tr-with-errors.csv", "generic-tr");
 

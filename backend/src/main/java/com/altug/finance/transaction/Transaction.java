@@ -41,6 +41,12 @@ public class Transaction extends BaseEntity {
     @Column(length = 1000)
     private String note;
 
+    private Long importBatchId;
+
+    /** Identifies the statement line this came from, to skip it when imported again. */
+    @Column(length = 64)
+    private String importHash;
+
     protected Transaction() {
     }
 
@@ -58,6 +64,23 @@ public class Transaction extends BaseEntity {
         this.date = request.date();
         this.description = request.description();
         this.note = request.note();
+    }
+
+    public void markImported(Long importBatchId, String importHash) {
+        this.importBatchId = importBatchId;
+        this.importHash = importHash;
+    }
+
+    public void forgetImportHash() {
+        this.importHash = null;
+    }
+
+    public Long getImportBatchId() {
+        return importBatchId;
+    }
+
+    public String getImportHash() {
+        return importHash;
     }
 
     public Long getUserId() {
