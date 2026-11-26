@@ -1,13 +1,8 @@
 import { api } from '../../api/api'
 
-export type AccountType = 'CASH' | 'BANK' | 'CREDIT_CARD' | 'SAVINGS'
+export const accountTypes = ['CASH', 'BANK', 'CREDIT_CARD', 'SAVINGS'] as const
 
-export const accountTypeLabels: Record<AccountType, string> = {
-  CASH: 'Nakit',
-  BANK: 'Banka',
-  CREDIT_CARD: 'Kredi kartı',
-  SAVINGS: 'Birikim',
-}
+export type AccountType = (typeof accountTypes)[number]
 
 export const currencies = ['TRY', 'USD', 'EUR', 'GBP', 'CHF', 'JPY']
 

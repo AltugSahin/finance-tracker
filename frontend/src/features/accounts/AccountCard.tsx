@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { Amount } from '../../components/ui/Amount'
 import { Button } from '../../components/ui/Button'
 import { Skeleton } from '../../components/ui/Skeleton'
-import { accountKeys, accountTypeLabels, fetchBalance, type Account } from './accountsApi'
+import { accountKeys, fetchBalance, type Account } from './accountsApi'
 
 interface AccountCardProps {
   account: Account
@@ -12,6 +13,7 @@ interface AccountCardProps {
 }
 
 export function AccountCard({ account, onEdit, onArchive, onDelete }: AccountCardProps) {
+  const { t } = useTranslation()
   const balance = useQuery({
     queryKey: accountKeys.balance(account.id),
     queryFn: () => fetchBalance(account.id),
@@ -23,27 +25,27 @@ export function AccountCard({ account, onEdit, onArchive, onDelete }: AccountCar
         <div>
           <h3>{account.name}</h3>
           <span className="account__type">
-            {accountTypeLabels[account.type]}
-            {account.archived && ' · Arşivli'}
+            {t(`accounts.type.${account.type}`)}
+            {account.archived && ` · ${t('accounts.archivedTag')}`}
           </span>
         </div>
         <span className="badge">{account.currency}</span>
       </div>
       <div className="account__balance">
-        <span className="visually-hidden">Bakiye</span>
+        <span className="visually-hidden">{t('accounts.balance')}</span>
         {balance.isPending && <Skeleton lines={1} />}
-        {balance.isError && <span className="field__error">Bakiye alınamadı</span>}
+        {balance.isError && <span className="field__error">{t('accounts.balanceFailed')}</span>}
         {balance.data && <Amount value={balance.data.balance} currency={account.currency} />}
       </div>
       <div className="actions">
         <Button variant="secondary" onClick={onEdit}>
-          Düzenle
+          {t('common.edit')}
         </Button>
         <Button variant="secondary" onClick={onArchive}>
-          {account.archived ? 'Arşivden çıkar' : 'Arşivle'}
+          {account.archived ? t('accounts.unarchive') : t('accounts.archive')}
         </Button>
         <Button variant="danger" onClick={onDelete}>
-          Sil
+          {t('common.delete')}
         </Button>
       </div>
     </li>

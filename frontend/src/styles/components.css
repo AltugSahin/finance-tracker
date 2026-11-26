@@ -348,8 +348,8 @@
   animation: toast-leave var(--motion-panel) var(--ease-exit) both;
 }
 
-/* Theme switch */
-.theme-switch {
+/* Segmented choices: theme and language */
+.segmented {
   display: flex;
   gap: 0.25rem;
   margin: 0;
@@ -357,11 +357,11 @@
   border: 0;
 }
 
-.theme-switch label {
+.segmented label {
   flex: 1;
 }
 
-.theme-switch span {
+.segmented span {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -375,13 +375,13 @@
   transition: background-color var(--motion-micro) var(--ease-enter);
 }
 
-.theme-switch input:checked + span {
+.segmented input:checked + span {
   background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
   border-color: var(--color-accent);
   color: var(--color-text);
 }
 
-.theme-switch input:focus-visible + span {
+.segmented input:focus-visible + span {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }

@@ -1,12 +1,10 @@
 import { ApiError } from '../api/client'
+import type { MessageKey } from '../i18n'
 
-/** A Turkish message for failures that no form handles specifically. */
-export function errorMessage(error: unknown): string {
+/** The message for failures that no form handles specifically. Server texts are never shown. */
+export function errorMessage(error: unknown): MessageKey {
   if (!(error instanceof ApiError)) {
-    return 'Sunucuya ulaşılamadı. Bağlantını kontrol et.'
+    return 'errors.unreachable'
   }
-  if (error.status >= 500) {
-    return 'Sunucuda bir sorun oluştu. Backend çalışıyor mu?'
-  }
-  return 'İstek tamamlanamadı. Bilgileri kontrol edip tekrar dene.'
+  return error.status >= 500 ? 'errors.server' : 'errors.request'
 }

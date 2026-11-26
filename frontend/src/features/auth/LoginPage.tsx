@@ -1,16 +1,18 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
 import { ApiError } from '../../api/client'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/Field'
+import { errorMessage } from '../../lib/errorMessage'
 import { login } from './authApi'
 import { AuthPage } from './AuthPage'
-import { errorMessage } from '../../lib/errorMessage'
 import { tokenStore } from './tokenStore'
 import { validateLogin, type FieldErrors } from './validation'
 
 export function LoginPage() {
+  const { t } = useTranslation()
   const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -34,42 +36,42 @@ export function LoginPage() {
 
   const failure =
     signIn.error instanceof ApiError && signIn.error.status === 401
-      ? 'E-posta veya şifre hatalı.'
+      ? ('auth.wrongCredentials' as const)
       : signIn.error && errorMessage(signIn.error)
 
   return (
-    <AuthPage title="Giriş yap">
-      {expired && !signIn.error && <p role="status">Oturumunun süresi doldu. Tekrar giriş yap.</p>}
+    <AuthPage title={t('auth.login')}>
+      {expired && !signIn.error && <p role="status">{t('auth.expired')}</p>}
       <form className="form" onSubmit={submit} noValidate>
         <TextField
-          label="E-posta"
+          label={t('auth.email')}
           type="email"
           autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          error={errors.email}
+          error={errors.email && t(errors.email)}
         />
         <TextField
-          label="Şifre"
+          label={t('auth.password')}
           type="password"
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          error={errors.password}
+          error={errors.password && t(errors.password)}
         />
         {failure && (
           <p role="alert" className="form__error">
-            {failure}
+            {t(failure)}
           </p>
         )}
         <Button type="submit" disabled={signIn.isPending}>
-          {signIn.isPending ? 'Giriş yapılıyor…' : 'Giriş yap'}
+          {signIn.isPending ? t('auth.loggingIn') : t('auth.login')}
         </Button>
       </form>
       <p>
-        Hesabın yok mu?{' '}
+        {t('auth.noAccount')}{' '}
         <Link to="/register" state={location.state} viewTransition>
-          Kayıt ol
+          {t('auth.register')}
         </Link>
       </p>
     </AuthPage>

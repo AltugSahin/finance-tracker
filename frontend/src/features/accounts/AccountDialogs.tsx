@@ -1,37 +1,40 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { ApiError } from '../../api/client'
 import { ConfirmPanel } from '../../components/ui/ConfirmPanel'
 import { useToast } from '../../components/ui/toastContext'
+import type { MessageKey } from '../../i18n'
 import { errorMessage } from '../../lib/errorMessage'
 import { accountKeys, deleteAccount, updateAccount, type Account } from './accountsApi'
 
 export function ArchiveAccount({ account, onDone }: { account: Account; onDone: () => void }) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const toast = useToast()
   const archive = useMutation({
     mutationFn: () => updateAccount({ ...account, archived: !account.archived }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: accountKeys.all })
-      toast(account.archived ? 'Hesap arşivden çıkarıldı.' : 'Hesap arşivlendi.')
+      toast(t(account.archived ? 'accounts.unarchived' : 'accounts.archived'))
       onDone()
     },
   })
 
   return (
     <ConfirmPanel
-      confirmLabel={account.archived ? 'Arşivden çıkar' : 'Arşivle'}
+      confirmLabel={t(account.archived ? 'accounts.unarchive' : 'accounts.archive')}
       pending={archive.isPending}
       onConfirm={() => archive.mutate()}
       onCancel={onDone}
     >
       <p>
-        {account.archived
-          ? `"${account.name}" yeniden yeni işlem kabul edecek. Arşivdeyken günü gelen tekrarlayan işlemler oluşturulmaz.`
-          : `"${account.name}" yeni işlem kabul etmeyecek. Geçmiş işlemleri ve bakiyesi korunur.`}
+        {t(account.archived ? 'accounts.unarchiveConfirm' : 'accounts.archiveConfirm', {
+          name: account.name,
+        })}
       </p>
       {archive.error && (
         <p role="alert" className="form__error">
-          {errorMessage(archive.error)}
+          {t(errorMessage(archive.error))}
         </p>
       )}
     </ConfirmPanel>
@@ -39,15 +42,9 @@ export function ArchiveAccount({ account, onDone }: { account: Account; onDone: 
 }
 
 /** Why the server refuses to delete an account, by error code. */
-const blocked: Record<string, { tr: string; en: string }> = {
-  ACCOUNT_HAS_TRANSACTIONS: {
-    tr: 'Bu hesapta işlem kayıtları olduğu için silinemez. Bunun yerine arşivleyebilirsin: geçmişin korunur, hesaba yeni işlem eklenmez.',
-    en: 'This account has transactions, so it cannot be deleted. You can archive it instead: its history is kept and it accepts no new transactions.',
-  },
-  ACCOUNT_HAS_RECURRING_RULES: {
-    tr: 'Bu hesaba bağlı tekrarlayan işlemler olduğu için silinemez. Önce onları sil ya da hesabı arşivle.',
-    en: 'This account has recurring rules, so it cannot be deleted. Delete them first, or archive the account.',
-  },
+const blocked: Record<string, MessageKey> = {
+  ACCOUNT_HAS_TRANSACTIONS: 'accounts.hasTransactions',
+  ACCOUNT_HAS_RECURRING_RULES: 'accounts.hasRecurringRules',
 }
 
 interface DeleteAccountProps {
@@ -57,13 +54,14 @@ interface DeleteAccountProps {
 }
 
 export function DeleteAccount({ account, onDone, onArchiveInstead }: DeleteAccountProps) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const toast = useToast()
   const remove = useMutation({
     mutationFn: () => deleteAccount(account.id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: accountKeys.all })
-      toast('Hesap silindi.')
+      toast(t('accounts.deleted'))
       onDone()
     },
   })
@@ -75,17 +73,12 @@ export function DeleteAccount({ account, onDone, onArchiveInstead }: DeleteAccou
     return (
       <ConfirmPanel
         // An archived account cannot be archived again; closing is all that is left
-        confirmLabel={account.archived ? 'Tamam' : 'Arşivle'}
+        confirmLabel={t(account.archived ? 'common.ok' : 'accounts.archive')}
         pending={false}
         onConfirm={account.archived ? onDone : onArchiveInstead}
         onCancel={onDone}
       >
-        <div role="alert">
-          <p>{reason.tr}</p>
-          <p lang="en" className="field__hint">
-            {reason.en}
-          </p>
-        </div>
+        <p role="alert">{t(reason)}</p>
       </ConfirmPanel>
     )
   }
@@ -93,15 +86,15 @@ export function DeleteAccount({ account, onDone, onArchiveInstead }: DeleteAccou
   return (
     <ConfirmPanel
       danger
-      confirmLabel="Sil"
+      confirmLabel={t('common.delete')}
       pending={remove.isPending}
       onConfirm={() => remove.mutate()}
       onCancel={onDone}
     >
-      <p>"{account.name}" hesabı kalıcı olarak silinecek.</p>
+      <p>{t('accounts.deleteConfirm', { name: account.name })}</p>
       {remove.error && (
         <p role="alert" className="form__error">
-          {errorMessage(remove.error)}
+          {t(errorMessage(remove.error))}
         </p>
       )}
     </ConfirmPanel>
