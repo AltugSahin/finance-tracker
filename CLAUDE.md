@@ -1,0 +1,23 @@
+# Project rules
+
+## Cost: free only (strict)
+
+- This project must stay completely free of charge.
+- Never suggest or install paid services, paid APIs, sign-ups that require a credit card, or anything that needs a subscription.
+- Use only open-source and free tools.
+- If something like that seems necessary, ask the user **before** starting the work.
+
+## Conventions
+
+- Talk to the user in Turkish. Code, code comments and commit messages are in English.
+- Use `BigDecimal` for money. Never sum amounts across different currencies.
+- Keep each feature a small step with tests and a "definition of done".
+
+## Git workflow
+
+- The repository is not on GitHub yet. Do each step on a local `feature/<step>` branch and merge into `main` with `--no-ff` once tests pass. Do not add a remote or push.
+
+## Stack
+
+- Java 21, Spring Boot, Maven (`backend/`), PostgreSQL via `docker-compose.yml`, Testcontainers for tests, Flyway migrations. No H2.
+- React + Vite front end (planned).
