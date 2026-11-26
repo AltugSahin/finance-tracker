@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Brand } from '../../components/Brand'
+import { LanguageSwitch } from '../../i18n/LanguageSwitch'
 import { ThemeSwitch } from '../../theme/ThemeSwitch'
 
 export function AuthPage({ title, children }: { title: string; children: ReactNode }) {
@@ -10,6 +11,7 @@ export function AuthPage({ title, children }: { title: string; children: ReactNo
         <h1>{title}</h1>
         {children}
       </div>
+      <LanguageSwitch />
       <ThemeSwitch />
     </main>
   )

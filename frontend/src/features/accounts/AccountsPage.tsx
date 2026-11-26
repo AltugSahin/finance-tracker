@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/Button'
 import { CardSkeletons } from '../../components/ui/CardSkeletons'
 import { Dialog } from '../../components/ui/Dialog'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { useDialogState } from '../../components/ui/useDialogState'
+import type { MessageKey } from '../../i18n'
 import { compareNames } from '../../lib/compareNames'
 import { AccountCard } from './AccountCard'
 import { ArchiveAccount, DeleteAccount } from './AccountDialogs'
@@ -13,22 +15,21 @@ import { accountKeys, listAccounts, type Account } from './accountsApi'
 
 type Action = { kind: 'create' } | { kind: 'edit' | 'archive' | 'delete'; account: Account }
 
-function title(action: Action | null) {
-  switch (action?.kind) {
+function titleKey(action: Action): MessageKey {
+  switch (action.kind) {
     case 'create':
-      return 'Yeni hesap'
+      return 'accounts.new'
     case 'edit':
-      return 'Hesabı düzenle'
+      return 'accounts.editTitle'
     case 'archive':
-      return action.account.archived ? 'Arşivden çıkar' : 'Hesabı arşivle'
+      return action.account.archived ? 'accounts.unarchive' : 'accounts.archiveTitle'
     case 'delete':
-      return 'Hesabı sil'
-    default:
-      return ''
+      return 'accounts.deleteTitle'
   }
 }
 
 export function AccountsPage() {
+  const { t } = useTranslation()
   const accounts = useQuery({ queryKey: accountKeys.all, queryFn: listAccounts })
   const dialog = useDialogState<Action>()
   const sorted = [...(accounts.data ?? [])].sort(compareNames)
@@ -53,8 +54,8 @@ export function AccountsPage() {
   return (
     <>
       <div className="page-header">
-        <h1>Hesaplar</h1>
-        <Button onClick={() => dialog.show({ kind: 'create' })}>Yeni hesap</Button>
+        <h1>{t('accounts.title')}</h1>
+        <Button onClick={() => dialog.show({ kind: 'create' })}>{t('accounts.new')}</Button>
       </div>
 
       {accounts.isPending && <CardSkeletons />}
@@ -63,20 +64,18 @@ export function AccountsPage() {
       )}
       {accounts.data?.length === 0 && (
         <div className="card card--static">
-          <EmptyState title="Henüz hesabın yok">
-            Cüzdanını, banka hesabını veya kartını "Yeni hesap" ile ekle.
-          </EmptyState>
+          <EmptyState title={t('home.noAccounts')}>{t('accounts.emptyHint')}</EmptyState>
         </div>
       )}
       {open.length > 0 && cards(open)}
       {archived.length > 0 && (
         <section>
-          <h2>Arşivlenen hesaplar</h2>
+          <h2>{t('accounts.archivedSection')}</h2>
           {cards(archived)}
         </section>
       )}
 
-      <Dialog open={dialog.open} title={title(action)} onClose={dialog.close}>
+      <Dialog open={dialog.open} title={action ? t(titleKey(action)) : ''} onClose={dialog.close}>
         {action && (
           <div key={dialog.key}>
             {action.kind === 'create' && <AccountForm onDone={dialog.close} />}

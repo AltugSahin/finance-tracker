@@ -1,22 +1,27 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ApiError } from '../../api/client'
 import { Button } from '../../components/ui/Button'
 import { SelectField, TextField } from '../../components/ui/Field'
 import { useToast } from '../../components/ui/toastContext'
+import { currentLanguage, languages, type Language } from '../../i18n'
+import { errorMessage } from '../../lib/errorMessage'
 import { login, register, type Registration } from './authApi'
 import { AuthPage } from './AuthPage'
-import { errorMessage } from '../../lib/errorMessage'
 import { tokenStore } from './tokenStore'
 import { validateRegistration, type FieldErrors } from './validation'
 
 export function RegisterPage() {
+  const { t } = useTranslation()
   const toast = useToast()
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [locale, setLocale] = useState<Registration['locale']>('tr')
+  // Follows the interface language until the user picks one
+  const [chosenLocale, setChosenLocale] = useState<Language>()
+  const locale = chosenLocale ?? currentLanguage()
   const [errors, setErrors] = useState<FieldErrors>({})
 
   const signUp = useMutation({
@@ -25,16 +30,17 @@ export function RegisterPage() {
       return login(registration)
     },
     onSuccess: (token) => {
-      toast('Hesabın oluşturuldu.')
+      toast(t('auth.created'))
       tokenStore.start(token)
     },
     onError: (error) => {
       if (error instanceof ApiError && error.status === 409) {
-        setErrors({ email: 'Bu e-posta zaten kayıtlı.' })
+        setErrors({ email: 'auth.emailTaken' })
       } else if (error instanceof ApiError) {
-        // The server's messages are English; point at the fields instead
         setErrors(
-          Object.fromEntries(error.fieldErrors.map(({ field }) => [field, 'Bu alanı kontrol et.'])),
+          Object.fromEntries(
+            error.fieldErrors.map(({ field }) => [field, 'errors.checkField' as const]),
+          ),
         )
       }
     },
@@ -53,55 +59,58 @@ export function RegisterPage() {
   const conflict = signUp.error instanceof ApiError && signUp.error.status === 409
 
   return (
-    <AuthPage title="Kayıt ol">
+    <AuthPage title={t('auth.register')}>
       <form className="form" onSubmit={submit} noValidate>
         <TextField
-          label="Ad"
+          label={t('auth.name')}
           autoComplete="name"
           maxLength={100}
           value={displayName}
           onChange={(event) => setDisplayName(event.target.value)}
-          error={errors.displayName}
+          error={errors.displayName && t(errors.displayName)}
         />
         <TextField
-          label="E-posta"
+          label={t('auth.email')}
           type="email"
           autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          error={errors.email}
+          error={errors.email && t(errors.email)}
         />
         <TextField
-          label="Şifre"
+          label={t('auth.password')}
           type="password"
           autoComplete="new-password"
-          hint="En az 8 karakter"
+          hint={t('auth.passwordHint')}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          error={errors.password}
+          error={errors.password && t(errors.password)}
         />
         <SelectField
-          label="Kategori dili"
-          hint="Hazır kategoriler bu dilde oluşturulur."
+          label={t('auth.categoryLanguage')}
+          hint={t('auth.categoryLanguageHint')}
           value={locale}
-          onChange={(event) => setLocale(event.target.value as Registration['locale'])}
+          onChange={(event) => setChosenLocale(event.target.value as Language)}
         >
-          <option value="tr">Türkçe</option>
-          <option value="en">English</option>
+          {languages.map((language) => (
+            <option key={language.code} value={language.code}>
+              {language.name}
+            </option>
+          ))}
         </SelectField>
         {signUp.error && !conflict && (
           <p role="alert" className="form__error">
-            {errorMessage(signUp.error)}
+            {t(errorMessage(signUp.error))}
           </p>
         )}
         <Button type="submit" disabled={signUp.isPending}>
-          {signUp.isPending ? 'Kaydediliyor…' : 'Kayıt ol'}
+          {signUp.isPending ? t('auth.registering') : t('auth.register')}
         </Button>
       </form>
       <p>
-        Zaten hesabın var mı?{' '}
+        {t('auth.haveAccount')}{' '}
         <Link to="/login" viewTransition>
-          Giriş yap
+          {t('auth.login')}
         </Link>
       </p>
     </AuthPage>

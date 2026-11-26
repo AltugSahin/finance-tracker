@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useRef, useState, type KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/Button'
 import { CardSkeletons } from '../../components/ui/CardSkeletons'
 import { Dialog } from '../../components/ui/Dialog'
@@ -11,17 +12,22 @@ import { CategoryForm } from './CategoryForm'
 import { DeleteCategory } from './DeleteCategory'
 import { categoryTree } from './tree'
 
-const tabs: { type: CategoryType; label: string }[] = [
-  { type: 'EXPENSE', label: 'Gider' },
-  { type: 'INCOME', label: 'Gelir' },
-]
+const tabs = [
+  { type: 'EXPENSE', label: 'categories.expense' },
+  { type: 'INCOME', label: 'categories.income' },
+] as const
 
 type Action =
   { kind: 'create'; parentId?: number } | { kind: 'edit' | 'delete'; category: Category }
 
-const titles = { create: 'Yeni kategori', edit: 'Kategoriyi düzenle', delete: 'Kategoriyi sil' }
+const titles = {
+  create: 'categories.new',
+  edit: 'categories.editTitle',
+  delete: 'categories.deleteTitle',
+} as const
 
 export function CategoriesPage() {
+  const { t } = useTranslation()
   const categories = useQuery({ queryKey: categoryKeys.all, queryFn: listCategories })
   const [type, setType] = useState<CategoryType>('EXPENSE')
   const dialog = useDialogState<Action>()
@@ -50,25 +56,25 @@ export function CategoriesPage() {
         {canHaveChildren && (
           <Button
             variant="secondary"
-            aria-label={`${category.name}: alt kategori ekle`}
+            aria-label={t('categories.addChildOf', { name: category.name })}
             onClick={() => dialog.show({ kind: 'create', parentId: category.id })}
           >
-            Alt ekle
+            {t('categories.addChild')}
           </Button>
         )}
         <Button
           variant="secondary"
-          aria-label={`${category.name}: düzenle`}
+          aria-label={t('categories.editOf', { name: category.name })}
           onClick={() => dialog.show({ kind: 'edit', category })}
         >
-          Düzenle
+          {t('common.edit')}
         </Button>
         <Button
           variant="danger"
-          aria-label={`${category.name}: sil`}
+          aria-label={t('categories.deleteOf', { name: category.name })}
           onClick={() => dialog.show({ kind: 'delete', category })}
         >
-          Sil
+          {t('common.delete')}
         </Button>
       </div>
     </div>
@@ -77,11 +83,16 @@ export function CategoriesPage() {
   return (
     <>
       <div className="page-header">
-        <h1>Kategoriler</h1>
-        <Button onClick={() => dialog.show({ kind: 'create' })}>Yeni kategori</Button>
+        <h1>{t('categories.title')}</h1>
+        <Button onClick={() => dialog.show({ kind: 'create' })}>{t('categories.new')}</Button>
       </div>
 
-      <div className="tabs" role="tablist" aria-label="Kategori türü" onKeyDown={onTabKey}>
+      <div
+        className="tabs"
+        role="tablist"
+        aria-label={t('categories.typeTabs')}
+        onKeyDown={onTabKey}
+      >
         {tabs.map((tab) => (
           <button
             key={tab.type}
@@ -96,7 +107,7 @@ export function CategoriesPage() {
             tabIndex={type === tab.type ? 0 : -1}
             onClick={() => setType(tab.type)}
           >
-            {tab.label}
+            {t(tab.label)}
           </button>
         ))}
       </div>
@@ -108,7 +119,7 @@ export function CategoriesPage() {
         )}
         {categories.data && tree.length === 0 && (
           <div className="card card--static">
-            <EmptyState title="Bu türde kategori yok">"Yeni kategori" ile ilkini ekle.</EmptyState>
+            <EmptyState title={t('categories.empty')}>{t('categories.emptyHint')}</EmptyState>
           </div>
         )}
         {tree.length > 0 && (
@@ -129,7 +140,11 @@ export function CategoriesPage() {
         )}
       </div>
 
-      <Dialog open={dialog.open} title={action ? titles[action.kind] : ''} onClose={dialog.close}>
+      <Dialog
+        open={dialog.open}
+        title={action ? t(titles[action.kind]) : ''}
+        onClose={dialog.close}
+      >
         {action && (
           <div key={dialog.key}>
             {action.kind === 'delete' ? (

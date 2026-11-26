@@ -1,18 +1,27 @@
+import type { Language } from '../i18n'
+
+const notations = {
+  tr: { pattern: /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/, grouping: /\./g, decimal: ',' },
+  en: { pattern: /^-?(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/, grouping: /,/g, decimal: '.' },
+}
+
 /**
- * Reads an amount typed in Turkish notation ("1.234,56") into the API's form ("1234.56"). Strict, so
- * that "12.50" is rejected instead of being read as 1250. Returns null when invalid.
+ * Reads a typed amount ("1.234,56" in Turkish, "1,234.56" in English) into the API's form
+ * ("1234.56"). Strict, so that the other notation is rejected instead of misread. Returns null when
+ * invalid.
  */
-export function parseAmountInput(text: string): string | null {
+export function parseAmountInput(text: string, language: Language): string | null {
+  const { pattern, grouping, decimal } = notations[language]
   const value = text.trim()
-  if (!/^-?(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(value)) {
+  if (!pattern.test(value)) {
     return null
   }
-  const plain = value.replace(/\./g, '').replace(',', '.')
+  const plain = value.replace(grouping, '').replace(decimal, '.')
   const integerDigits = plain.replace('-', '').split('.')[0].length
   return integerDigits <= 15 ? plain : null
 }
 
 /** The reverse, for filling a form from an API value. */
-export function toAmountInput(value: string): string {
-  return value.replace('.', ',')
+export function toAmountInput(value: string, language: Language): string {
+  return value.replace('.', notations[language].decimal)
 }

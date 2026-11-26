@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { Skeleton } from '../../components/ui/Skeleton'
@@ -8,6 +9,7 @@ import { useCurrentUser, useToken } from './useSession'
 
 /** Pages that need a signed-in user. */
 export function RequireAuth() {
+  const { t } = useTranslation()
   const token = useToken()
   const user = useCurrentUser()
   const location = useLocation()
@@ -33,11 +35,11 @@ export function RequireAuth() {
         {user.isError ? (
           <>
             <p role="alert" className="form__error">
-              {errorMessage(user.error)}
+              {t(errorMessage(user.error))}
             </p>
-            <Button onClick={() => void user.refetch()}>Tekrar dene</Button>{' '}
+            <Button onClick={() => void user.refetch()}>{t('common.retry')}</Button>{' '}
             <Button variant="secondary" onClick={() => tokenStore.end('logout')}>
-              Çıkış yap
+              {t('menu.logout')}
             </Button>
           </>
         ) : (

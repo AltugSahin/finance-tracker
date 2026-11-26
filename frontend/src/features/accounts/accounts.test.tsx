@@ -147,7 +147,7 @@ describe('account dialogs', () => {
     expect(api.sent('DELETE', '/accounts/1')).toHaveLength(1)
   })
 
-  it('explains a blocked delete in both languages and offers archiving', async () => {
+  it('explains a blocked delete in the interface language and offers archiving', async () => {
     const { api } = open([wallet], {
       'DELETE /accounts/1': [409, { code: 'ACCOUNT_HAS_TRANSACTIONS' }],
       'PUT /accounts/1': [200, wallet],
@@ -158,8 +158,8 @@ describe('account dialogs', () => {
 
     const alert = await within(dialog()).findByRole('alert')
     expect(alert).toHaveTextContent('işlem kayıtları olduğu için silinemez')
-    expect(alert).toHaveTextContent('has transactions, so it cannot be deleted')
-    expect(alert).toHaveTextContent('archive it instead')
+    expect(alert).toHaveTextContent('arşivleyebilirsin')
+    expect(alert).not.toHaveTextContent('cannot be deleted')
 
     await click(dialog(), 'Arşivle')
     expect(dialog()).toHaveAccessibleName('Hesabı arşivle')

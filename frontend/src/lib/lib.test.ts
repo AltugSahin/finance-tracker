@@ -10,18 +10,28 @@ describe('amount input', () => {
     ['1.250', '1250'],
     ['0', '0'],
   ])('reads %s', (text, expected) => {
-    expect(parseAmountInput(text)).toBe(expected)
+    expect(parseAmountInput(text, 'tr')).toBe(expected)
   })
 
   it.each(['12.50', '1,234.56', '1,005', 'abc', '', '12 TL', '1234567890123456'])(
     'rejects %s',
     (text) => {
-      expect(parseAmountInput(text)).toBeNull()
+      expect(parseAmountInput(text, 'tr')).toBeNull()
     },
   )
 
   it('fills a form from an API value', () => {
-    expect(toAmountInput('-1234.50')).toBe('-1234,50')
+    expect(toAmountInput('-1234.50', 'tr')).toBe('-1234,50')
+    expect(toAmountInput('-1234.50', 'en')).toBe('-1234.50')
+  })
+})
+
+describe('amount input in English', () => {
+  it('reads English notation and rejects Turkish', () => {
+    expect(parseAmountInput('1,234.56', 'en')).toBe('1234.56')
+    expect(parseAmountInput('12.50', 'en')).toBe('12.50')
+    expect(parseAmountInput('1.234,56', 'en')).toBeNull()
+    expect(parseAmountInput('12,50', 'en')).toBeNull()
   })
 })
 

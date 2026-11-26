@@ -133,7 +133,7 @@ describe('category dialogs', () => {
 
     const alert = await within(dialog()).findByRole('alert')
     expect(alert).toHaveTextContent('kullanımda olduğu için silinemez')
-    expect(alert).toHaveTextContent('in use, so it cannot be deleted')
+    expect(alert).not.toHaveTextContent('cannot be deleted')
   })
 
   it('deletes an unused category', async () => {
