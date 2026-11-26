@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Amount } from './Amount'
 import { Dialog } from './Dialog'
 import { TextField } from './Field'
@@ -46,17 +46,6 @@ describe('Skeleton', () => {
 })
 
 describe('Dialog', () => {
-  // jsdom has no modal dialogs
-  beforeAll(() => {
-    HTMLDialogElement.prototype.showModal = function () {
-      this.open = true
-    }
-    HTMLDialogElement.prototype.close = function () {
-      this.open = false
-      this.dispatchEvent(new Event('close'))
-    }
-  })
-
   it('follows the open property and reports closing', () => {
     const onClose = vi.fn()
     const view = (open: boolean) => (

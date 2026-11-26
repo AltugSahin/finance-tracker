@@ -17,6 +17,12 @@ export function Layout() {
           <NavLink to="/" end viewTransition>
             Genel bakış
           </NavLink>
+          <NavLink to="/accounts" viewTransition>
+            Hesaplar
+          </NavLink>
+          <NavLink to="/categories" viewTransition>
+            Kategoriler
+          </NavLink>
         </nav>
         <div className="sidebar__footer">
           <span>{user.data?.email}</span>

@@ -1,4 +1,4 @@
-import { ApiError } from '../../api/client'
+import { ApiError } from '../api/client'
 
 /** A Turkish message for failures that no form handles specifically. */
 export function errorMessage(error: unknown): string {

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { Skeleton } from '../../components/ui/Skeleton'
-import { errorMessage } from './errorMessages'
+import { errorMessage } from '../../lib/errorMessage'
 import { tokenStore } from './tokenStore'
 import { useCurrentUser, useToken } from './useSession'
 

@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react'
 
 interface ButtonProps extends ComponentProps<'button'> {
-  variant?: 'primary' | 'secondary'
+  variant?: 'primary' | 'secondary' | 'danger'
 }
 
 export function Button({ variant = 'primary', type = 'button', className, ...rest }: ButtonProps) {

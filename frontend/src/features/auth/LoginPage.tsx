@@ -6,7 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/Field'
 import { login } from './authApi'
 import { AuthPage } from './AuthPage'
-import { errorMessage } from './errorMessages'
+import { errorMessage } from '../../lib/errorMessage'
 import { tokenStore } from './tokenStore'
 import { validateLogin, type FieldErrors } from './validation'
 
