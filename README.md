@@ -32,7 +32,7 @@ curl http://localhost:8080/actuator/health
 
 ## Authentication
 
-- `POST /api/v1/auth/register` with `email`, `password` (8+ characters), `displayName`
+- `POST /api/v1/auth/register` with `email`, `password` (8+ characters), `displayName`, and optional `locale` (`en` default, or `tr`) for the default categories
 - `POST /api/v1/auth/login` returns an access token valid for one hour
 - Send it as `Authorization: Bearer <token>`; `GET /api/v1/auth/me` returns the current user
 
@@ -42,6 +42,11 @@ In Swagger UI use the "Authorize" button to set the token.
 
 `GET|POST /api/v1/accounts`, `GET|PUT|DELETE /api/v1/accounts/{id}`. Users only see their own accounts.
 The currency (ISO 4217) is fixed at creation. Amounts are returned as strings with two decimals.
+
+## Categories
+
+`GET|POST /api/v1/categories` (`?type=INCOME|EXPENSE`), `GET|PUT|DELETE /api/v1/categories/{id}`.
+One level of subcategories is allowed, with the same type as the parent. The type is fixed at creation.
 
 ## Test
 
