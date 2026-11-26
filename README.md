@@ -38,6 +38,11 @@ curl http://localhost:8080/actuator/health
 
 In Swagger UI use the "Authorize" button to set the token.
 
+## Accounts
+
+`GET|POST /api/v1/accounts`, `GET|PUT|DELETE /api/v1/accounts/{id}`. Users only see their own accounts.
+The currency (ISO 4217) is fixed at creation. Amounts are returned as strings with two decimals.
+
 ## Test
 
 ```bash
