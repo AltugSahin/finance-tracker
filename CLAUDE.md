@@ -69,4 +69,5 @@ Tokens live in `frontend/src/styles/tokens.css`; components use the tokens, neve
 - Dashboard: KPI figures count up, bars rise from the bottom, the donut fills while rotating. First load only, never again when the month changes.
 - Lists: new transactions enter softly from above, deleted ones shrink away. Dialogs and toasts scale and fade in.
 - Libraries: CSS and View Transitions first. `motion` is installed (approved) and used only for list enter/exit animations; it must respect reduced motion. Ask before using it elsewhere or adding other animation libraries.
-- The charting approach (Recharts or hand-written SVG) is decided at the dashboard step.
+- Charts use Recharts (approved), loaded only with the overview page. Its own animations stay off; entrance motion is CSS. Colours come from the CSS variables.
+- Figures from different currencies are never combined; the overview shows one currency at a time.

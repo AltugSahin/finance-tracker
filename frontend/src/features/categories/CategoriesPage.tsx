@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/Button'
 import { CardSkeletons } from '../../components/ui/CardSkeletons'
 import { Dialog } from '../../components/ui/Dialog'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { ErrorState } from '../../components/ui/ErrorState'
+import { Tabs } from '../../components/ui/Tabs'
 import { useDialogState } from '../../components/ui/useDialogState'
 import { categoryKeys, listCategories, type Category, type CategoryType } from './categoriesApi'
 import { CategoryForm } from './CategoryForm'
@@ -31,18 +32,8 @@ export function CategoriesPage() {
   const categories = useQuery({ queryKey: categoryKeys.all, queryFn: listCategories })
   const [type, setType] = useState<CategoryType>('EXPENSE')
   const dialog = useDialogState<Action>()
-  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const tree = categoryTree(categories.data ?? [], type)
   const action = dialog.content
-
-  function onTabKey(event: KeyboardEvent) {
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      event.preventDefault()
-      const next = type === 'EXPENSE' ? 'INCOME' : 'EXPENSE'
-      setType(next)
-      tabRefs.current[next]?.focus()
-    }
-  }
 
   const row = (category: Category, canHaveChildren: boolean) => (
     <div className="category-row">
@@ -87,32 +78,12 @@ export function CategoriesPage() {
         <Button onClick={() => dialog.show({ kind: 'create' })}>{t('categories.new')}</Button>
       </div>
 
-      <div
-        className="tabs"
-        role="tablist"
-        aria-label={t('categories.typeTabs')}
-        onKeyDown={onTabKey}
+      <Tabs
+        label={t('categories.typeTabs')}
+        tabs={tabs.map((tab) => ({ value: tab.type, label: t(tab.label) }))}
+        selected={type}
+        onSelect={setType}
       >
-        {tabs.map((tab) => (
-          <button
-            key={tab.type}
-            ref={(element) => {
-              tabRefs.current[tab.type] = element
-            }}
-            type="button"
-            role="tab"
-            id={`tab-${tab.type}`}
-            aria-selected={type === tab.type}
-            aria-controls="category-panel"
-            tabIndex={type === tab.type ? 0 : -1}
-            onClick={() => setType(tab.type)}
-          >
-            {t(tab.label)}
-          </button>
-        ))}
-      </div>
-
-      <div role="tabpanel" id="category-panel" aria-labelledby={`tab-${type}`}>
         {categories.isPending && <CardSkeletons />}
         {categories.isError && (
           <ErrorState error={categories.error} onRetry={() => void categories.refetch()} />
@@ -138,7 +109,7 @@ export function CategoriesPage() {
             ))}
           </ul>
         )}
-      </div>
+      </Tabs>
 
       <Dialog
         open={dialog.open}

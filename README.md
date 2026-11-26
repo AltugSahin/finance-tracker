@@ -19,7 +19,8 @@ npm run lint
 npm run build
 ```
 
-The interface is available in Turkish (default) and English. Screens so far: login and registration, accounts (balance,
+The interface is available in Turkish (default) and English. Screens so far: login and registration, an overview (balance and this month's figures, monthly and
+category charts, recent transactions, one currency at a time), accounts (balance,
 archive, delete), categories (expense and income tabs, subcategories, colours) and transactions
 (table, filters kept in the address so a link can be shared, sorting, paging, add/edit/delete).
 
