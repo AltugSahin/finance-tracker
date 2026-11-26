@@ -1,0 +1,11 @@
+Tarih;Açıklama;Tutar
+31.02.2026;Olmayan tarih;-10,00
+2026-02-01;Yanlış tarih biçimi;-10,00
+01.02.2026;Yanlış ondalık ayracı;12.50
+01.02.2026;Üç ondalık;-1,005
+01.02.2026;Sıfır tutar;0,00
+01.02.2026;Tutar yok;
+01.02.2026;Geçerli satır;-10,00
+
+;;
+Toplam;;-10,00
