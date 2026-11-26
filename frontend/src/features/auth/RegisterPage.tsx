@@ -7,7 +7,7 @@ import { SelectField, TextField } from '../../components/ui/Field'
 import { useToast } from '../../components/ui/toastContext'
 import { login, register, type Registration } from './authApi'
 import { AuthPage } from './AuthPage'
-import { errorMessage } from './errorMessages'
+import { errorMessage } from '../../lib/errorMessage'
 import { tokenStore } from './tokenStore'
 import { validateRegistration, type FieldErrors } from './validation'
 

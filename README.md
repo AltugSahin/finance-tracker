@@ -19,7 +19,8 @@ npm run lint
 npm run build
 ```
 
-The user interface is in Turkish.
+The user interface is in Turkish. Screens so far: login and registration, accounts (balance,
+archive, delete) and categories (expense and income tabs, subcategories, colours).
 
 ## Setup
 
