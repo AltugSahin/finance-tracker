@@ -3,6 +3,7 @@ package com.altug.finance.category;
 import com.altug.finance.common.error.BadRequestException;
 import com.altug.finance.common.error.ConflictException;
 import com.altug.finance.common.error.ResourceNotFoundException;
+import com.altug.finance.transaction.TransactionRepository;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -18,9 +19,11 @@ public class CategoryService {
     private static final String IN_USE = "The category is in use and cannot be deleted.";
 
     private final CategoryRepository categories;
+    private final TransactionRepository transactions;
 
-    CategoryService(CategoryRepository categories) {
+    CategoryService(CategoryRepository categories, TransactionRepository transactions) {
         this.categories = categories;
+        this.transactions = transactions;
     }
 
     /** Seeds a new user's categories; {@code locale} is "tr" for Turkish, anything else is English. */
@@ -75,7 +78,7 @@ public class CategoryService {
 
     public void delete(Long userId, Long id) {
         Category category = find(userId, id);
-        if (categories.existsByParentId(id)) {
+        if (categories.existsByParentId(id) || transactions.existsByCategoryId(id)) {
             throw new ConflictException(IN_USE);
         }
         try {

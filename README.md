@@ -48,6 +48,15 @@ The currency (ISO 4217) is fixed at creation. Amounts are returned as strings wi
 `GET|POST /api/v1/categories` (`?type=INCOME|EXPENSE`), `GET|PUT|DELETE /api/v1/categories/{id}`.
 One level of subcategories is allowed, with the same type as the parent. The type is fixed at creation.
 
+## Transactions
+
+`POST /api/v1/transactions`, `GET|PUT|DELETE /api/v1/transactions/{id}`. The amount is positive with
+at most two decimals; `type` (`INCOME`/`EXPENSE`) gives the direction and must match the category.
+
+An account with transactions cannot be deleted (409, `code: ACCOUNT_HAS_TRANSACTIONS`); archive it
+with `PUT /api/v1/accounts/{id}` instead. Archived accounts accept no new transactions
+(409, `code: ACCOUNT_ARCHIVED`).
+
 ## Test
 
 ```bash
