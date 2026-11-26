@@ -52,6 +52,11 @@ public class RecurringRuleController {
         return ruleService.update(userId, id, request);
     }
 
+    @PostMapping("/{id}/run")
+    public RunResponse run(@CurrentUserId Long userId, @PathVariable Long id) {
+        return ruleService.run(userId, id);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@CurrentUserId Long userId, @PathVariable Long id) {

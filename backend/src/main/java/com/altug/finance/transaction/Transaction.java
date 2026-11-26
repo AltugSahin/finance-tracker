@@ -47,6 +47,10 @@ public class Transaction extends BaseEntity {
     @Column(length = 64)
     private String importHash;
 
+    private Long recurringRuleId;
+
+    private LocalDate recurringDate;
+
     protected Transaction() {
     }
 
@@ -69,6 +73,11 @@ public class Transaction extends BaseEntity {
     public void markImported(Long importBatchId, String importHash) {
         this.importBatchId = importBatchId;
         this.importHash = importHash;
+    }
+
+    public void markRecurring(Long recurringRuleId, LocalDate occurrence) {
+        this.recurringRuleId = recurringRuleId;
+        this.recurringDate = occurrence;
     }
 
     public void forgetImportHash() {

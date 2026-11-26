@@ -3,6 +3,7 @@ package com.altug.finance.account;
 import com.altug.finance.common.error.ConflictException;
 import com.altug.finance.common.error.ResourceNotFoundException;
 import com.altug.finance.common.money.Money;
+import com.altug.finance.recurring.RecurringGenerator;
 import com.altug.finance.recurring.RecurringRuleRepository;
 import com.altug.finance.transaction.TransactionRepository;
 import java.math.BigDecimal;
@@ -20,14 +21,17 @@ public class AccountService {
     private final AccountRepository accounts;
     private final TransactionRepository transactions;
     private final RecurringRuleRepository recurringRules;
+    private final RecurringGenerator recurringGenerator;
 
     AccountService(
             AccountRepository accounts,
             TransactionRepository transactions,
-            RecurringRuleRepository recurringRules) {
+            RecurringRuleRepository recurringRules,
+            RecurringGenerator recurringGenerator) {
         this.accounts = accounts;
         this.transactions = transactions;
         this.recurringRules = recurringRules;
+        this.recurringGenerator = recurringGenerator;
     }
 
     @Transactional(readOnly = true)
@@ -68,7 +72,16 @@ public class AccountService {
         if (accounts.existsByUserIdAndNameAndIdNot(userId, request.name(), id)) {
             throw new ConflictException(DUPLICATE_NAME);
         }
+        boolean archiving = !account.isArchived() && request.archived();
+        boolean reopening = account.isArchived() && !request.archived();
+        if (archiving) {
+            // What is due up to now still belongs to the open account
+            recurringGenerator.generateForAccount(id);
+        }
         account.update(request.name(), request.type(), request.openingBalance(), request.archived());
+        if (reopening) {
+            recurringGenerator.skipMissedForAccount(id);
+        }
         return save(account);
     }
 

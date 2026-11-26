@@ -111,6 +111,10 @@ public class RecurringRule extends BaseEntity {
         return new Schedule(startDate, frequency, interval, endDate);
     }
 
+    public Long getUserId() {
+        return userId;
+    }
+
     public Long getAccountId() {
         return accountId;
     }

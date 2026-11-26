@@ -2,6 +2,7 @@ package com.altug.finance.recurring;
 
 import com.altug.finance.account.Account;
 import com.altug.finance.common.error.BadRequestException;
+import com.altug.finance.common.error.ConflictException;
 import com.altug.finance.common.error.ResourceNotFoundException;
 import com.altug.finance.transaction.TransactionReferences;
 import java.time.Clock;
@@ -17,11 +18,17 @@ public class RecurringRuleService {
 
     private final RecurringRuleRepository rules;
     private final TransactionReferences references;
+    private final RecurringGenerator generator;
     private final Clock clock;
 
-    RecurringRuleService(RecurringRuleRepository rules, TransactionReferences references, Clock clock) {
+    RecurringRuleService(
+            RecurringRuleRepository rules,
+            TransactionReferences references,
+            RecurringGenerator generator,
+            Clock clock) {
         this.rules = rules;
         this.references = references;
+        this.generator = generator;
         this.clock = clock;
     }
 
@@ -43,7 +50,7 @@ public class RecurringRuleService {
     }
 
     public RecurringRuleResponse update(Long userId, Long id, RecurringRuleRequest request) {
-        RecurringRule rule = find(userId, id);
+        RecurringRule rule = lock(userId, id);
         requireValidDates(request);
         Account account = references.requireAccount(userId, request.accountId());
         if (!Objects.equals(rule.getAccountId(), request.accountId())) {
@@ -54,6 +61,17 @@ public class RecurringRuleService {
         return RecurringRuleResponse.from(rules.saveAndFlush(rule));
     }
 
+    /** Creates what is due now instead of waiting for the hourly run; never future occurrences. */
+    public RunResponse run(Long userId, Long id) {
+        RecurringRule rule = lock(userId, id);
+        if (!rule.isActive()) {
+            throw new ConflictException("The rule is paused.", "RULE_PAUSED");
+        }
+        references.requireOpen(references.requireAccount(userId, rule.getAccountId()));
+        int created = generator.generate(id);
+        return new RunResponse(created, rule.getNextRunDate());
+    }
+
     /** Transactions already created by the rule are kept. */
     public void delete(Long userId, Long id) {
         rules.delete(find(userId, id));
@@ -62,6 +80,11 @@ public class RecurringRuleService {
     private RecurringRule find(Long userId, Long id) {
         return rules.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Recurring rule"));
+    }
+
+    private RecurringRule lock(Long userId, Long id) {
+        find(userId, id);
+        return rules.lockById(id).orElseThrow(() -> new ResourceNotFoundException("Recurring rule"));
     }
 
     private static void requireValidDates(RecurringRuleRequest request) {
