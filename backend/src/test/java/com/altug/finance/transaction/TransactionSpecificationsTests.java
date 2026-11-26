@@ -88,6 +88,30 @@ class TransactionSpecificationsTests {
     }
 
     @Test
+    void categoryFilterIncludesSubcategories() {
+        Long organic = newSubcategory("Organic", food);
+        Long snacks = newSubcategory("Snacks", food);
+        save(user, wallet, organic, TransactionType.EXPENSE, JAN_01, "Farm box", null);
+        save(user, wallet, snacks, TransactionType.EXPENSE, JAN_31, "Chips", null);
+
+        assertThat(find(null, null, null, food, null, null))
+                .containsExactlyInAnyOrder("MİGROS alışverişi", "IŞIK Restaurant", "Farm box", "Chips");
+        // a subcategory matches only itself: neither its parent nor its siblings
+        assertThat(find(null, null, null, organic, null, null)).containsExactly("Farm box");
+        // still combined with the other criteria
+        assertThat(find(null, JAN_01, null, food, null, null))
+                .containsExactlyInAnyOrder("MİGROS alışverişi", "Farm box");
+    }
+
+    @Test
+    void anotherUsersCategoryMatchesNothing() {
+        Long other = users.findByEmail("other@example.com").orElseThrow().getId();
+        Long theirs = categories.save(new Category(other, "Theirs", CategoryType.EXPENSE, null, null)).getId();
+
+        assertThat(find(null, null, null, theirs, null, null)).isEmpty();
+    }
+
+    @Test
     void searchIgnoresCaseIncludingTurkishLetters() {
         for (String term : new String[] {"migros", "MIGROS", "Mİgros", "mıgros", "ALIŞVERİŞ"}) {
             assertThat(find(null, null, null, null, null, term))
@@ -117,6 +141,10 @@ class TransactionSpecificationsTests {
         return transactions.findAll(TransactionSpecifications.matching(user, filter)).stream()
                 .map(Transaction::getDescription)
                 .toList();
+    }
+
+    private Long newSubcategory(String name, Long parentId) {
+        return categories.save(new Category(user, name, CategoryType.EXPENSE, parentId, null)).getId();
     }
 
     private Long newUser(String email) {

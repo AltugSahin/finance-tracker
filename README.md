@@ -54,7 +54,7 @@ One level of subcategories is allowed, with the same type as the parent. The typ
 at most two decimals; `type` (`INCOME`/`EXPENSE`) gives the direction and must match the category.
 
 `GET /api/v1/transactions` lists them, newest first. Optional filters (combined with AND): `from`, `to`
-(inclusive, `yyyy-MM-dd`), `accountId`, `categoryId` (exact, subcategories not included), `type`, and
+(inclusive, `yyyy-MM-dd`), `accountId`, `categoryId` (including its subcategories), `type`, and
 `q` (searches description and note, case-insensitive, Turkish-aware). Paging: `page`, `size`
 (default 20, max 100), `sort=date|amount|createdAt,asc|desc`.
 

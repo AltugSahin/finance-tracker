@@ -1,8 +1,12 @@
 package com.altug.finance.transaction;
 
+import com.altug.finance.category.Category;
 import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +32,8 @@ final class TransactionSpecifications {
                 predicates.add(cb.equal(root.get("accountId"), filter.accountId()));
             }
             if (filter.categoryId() != null) {
-                predicates.add(cb.equal(root.get("categoryId"), filter.categoryId()));
+                predicates.add(root.get("categoryId")
+                        .in(categoryWithSubcategories(query, cb, userId, filter.categoryId())));
             }
             if (filter.type() != null) {
                 predicates.add(cb.equal(root.get("type"), filter.type()));
@@ -41,6 +46,21 @@ final class TransactionSpecifications {
             }
             return cb.and(predicates.toArray(Predicate[]::new));
         };
+    }
+
+    /**
+     * Ids matched by a category filter: the category itself and its subcategories. A subcategory has
+     * none of its own, so it matches only itself.
+     */
+    private static Subquery<Long> categoryWithSubcategories(
+            CriteriaQuery<?> query, CriteriaBuilder cb, Long userId, Long categoryId) {
+        Subquery<Long> ids = query.subquery(Long.class);
+        Root<Category> category = ids.from(Category.class);
+        return ids.select(category.get("id")).where(
+                cb.equal(category.get("userId"), userId),
+                cb.or(
+                        cb.equal(category.get("id"), categoryId),
+                        cb.equal(category.get("parentId"), categoryId)));
     }
 
     private static Expression<String> folded(CriteriaBuilder cb, Expression<String> column) {

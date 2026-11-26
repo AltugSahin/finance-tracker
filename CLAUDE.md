@@ -27,3 +27,7 @@
 - Never read, write or modify `.env`. This includes indirect loading: do not `source` it, and run Docker Compose with `--env-file /dev/null`.
 - Never generate the JWT secret or other real secrets. Give the user the command to run in their own terminal.
 - `.env` stays git-ignored; `.env.example` holds only fake placeholder values.
+
+## Domain rules
+
+- A `categoryId` filter matches the selected category **and its subcategories**; selecting a subcategory matches only itself. Applies to transaction listing and to reports.
