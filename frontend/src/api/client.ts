@@ -32,6 +32,8 @@ export interface RequestOptions {
   body?: unknown
   query?: Record<string, string | number | boolean | null | undefined>
   signal?: AbortSignal
+  /** Send no token, for login and registration: the API rejects stale tokens even there. */
+  anonymous?: boolean
 }
 
 export function createApiClient(options: ApiClientOptions = {}) {
@@ -39,7 +41,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
   return async function request<T>(path: string, init: RequestOptions = {}): Promise<T> {
     const headers = new Headers({ Accept: 'application/json' })
-    const token = getToken?.()
+    const token = init.anonymous ? null : getToken?.()
     if (token) {
       headers.set('Authorization', `Bearer ${token}`)
     }

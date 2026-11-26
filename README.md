@@ -132,6 +132,8 @@ the account is archived are skipped.
 - Recurring transactions are only created while the application is running (it catches up at start).
 - Amounts are limited to two decimals, and there is no currency conversion or transfer between accounts.
 - Login attempts are not rate limited; add that before exposing the application to the internet.
+- The front end keeps the access token in `localStorage`, so a script injected into the page (XSS)
+  could read it. There is no refresh token: the session ends after one hour.
 
 ## Test
 
