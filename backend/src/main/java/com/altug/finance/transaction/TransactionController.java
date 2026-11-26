@@ -1,8 +1,11 @@
 package com.altug.finance.transaction;
 
 import com.altug.finance.auth.CurrentUserId;
+import com.altug.finance.common.paging.PageResponse;
 import jakarta.validation.Valid;
 import java.net.URI;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,6 +26,14 @@ public class TransactionController {
 
     TransactionController(TransactionService transactionService) {
         this.transactionService = transactionService;
+    }
+
+    @GetMapping
+    public PageResponse<TransactionResponse> list(
+            @CurrentUserId Long userId,
+            @ParameterObject TransactionFilter filter,
+            @ParameterObject Pageable pageable) {
+        return transactionService.list(userId, filter, pageable);
     }
 
     @GetMapping("/{id}")
