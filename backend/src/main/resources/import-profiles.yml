@@ -1,0 +1,32 @@
+# One entry per statement layout. To support another bank, add a profile here.
+#   date-pattern: java.time pattern; use "uuuu" for the year (dates are parsed strictly)
+#   columns: accepted header names, matched ignoring case. A statement needs either the
+#            "amount" column (negative = expense) or both "debit" and "credit".
+#   fallback-charset: used when the file is not valid UTF-8
+app:
+  import:
+    profiles:
+      generic-tr:
+        delimiter: ";"
+        date-pattern: "dd.MM.uuuu"
+        decimal-separator: ","
+        grouping-separator: "."
+        fallback-charset: "windows-1254"
+        columns:
+          date: ["Tarih", "İşlem Tarihi"]
+          description: ["Açıklama", "İşlem Açıklaması"]
+          amount: ["Tutar", "İşlem Tutarı"]
+          debit: ["Borç"]
+          credit: ["Alacak"]
+      generic-en:
+        delimiter: ","
+        date-pattern: "uuuu-MM-dd"
+        decimal-separator: "."
+        grouping-separator: ","
+        fallback-charset: "windows-1252"
+        columns:
+          date: ["Date", "Transaction Date"]
+          description: ["Description"]
+          amount: ["Amount"]
+          debit: ["Debit"]
+          credit: ["Credit"]

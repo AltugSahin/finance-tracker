@@ -75,6 +75,19 @@ All are grouped by currency; amounts of different currencies are never added.
 
 Each accepts `accountId`, `currency` and `categoryId` (including subcategories).
 
+## Bank statement formats (CSV)
+
+Profiles are defined in `backend/src/main/resources/import-profiles.yml`.
+
+| Profile | Delimiter | Date | Amount |
+|---|---|---|---|
+| `generic-tr` | `;` | `dd.MM.yyyy` | `1.234,56` |
+| `generic-en` | `,` | `yyyy-MM-dd` | `1,234.56` |
+
+A statement needs date and description columns plus either a signed amount column (negative =
+expense) or separate debit and credit columns. Excel files are not supported; save them as CSV.
+Keep real statements in `imports/` (git-ignored). The upload endpoint is not built yet.
+
 ## Test
 
 ```bash

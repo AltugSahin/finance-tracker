@@ -33,3 +33,8 @@
 - A `categoryId` filter matches the selected category **and its subcategories**; selecting a subcategory matches only itself. Applies to transaction listing and to reports.
 - Category breakdown reports add subcategories to their top-level category. With a `categoryId` filter they list the selected category and its subcategories separately.
 - Reports are always grouped by currency.
+
+## Bank data
+
+- Never ask for or commit real bank data. Test fixtures are entirely invented: no real names, IBANs or card numbers.
+- `imports/` and `*.statement.csv` are git-ignored for real statements; do not name source folders `imports`.

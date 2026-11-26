@@ -13,3 +13,7 @@ dist/
 *.iml
 .vscode/
 .DS_Store
+
+# Real bank statements must never be committed
+imports/
+*.statement.csv
