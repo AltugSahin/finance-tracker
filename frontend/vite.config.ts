@@ -10,5 +10,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
+    // Stylesheets are empty in tests, except the tokens that a test checks
+    css: { include: /tokens\.css/ },
   },
 })

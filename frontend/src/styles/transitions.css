@@ -1,0 +1,42 @@
+/* Route changes: fade plus an 8px slide */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes page-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+.page {
+  view-transition-name: page;
+}
+
+::view-transition-old(page) {
+  animation: page-leave var(--motion-micro) var(--ease-exit) both;
+}
+
+::view-transition-new(page) {
+  animation: page-enter var(--motion-page) var(--ease-enter) both;
+}
+
+/* Browsers without View Transitions animate the incoming page only */
+@supports not (view-transition-name: none) {
+  .page {
+    animation: page-enter var(--motion-page) var(--ease-enter) both;
+  }
+}
+
+/* A theme change cross-fades the whole screen, with no slide */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-theme);
+}
+
+:root.theme-changing .page {
+  view-transition-name: none;
+}

@@ -1,0 +1,78 @@
+:root {
+  color-scheme: light;
+
+  --color-bg: #f5f6f8;
+  --color-card: #ffffff;
+  --color-line: #e7e9ee;
+  --color-field-border: #848c9a;
+  --color-text: #12151c;
+  --color-muted: #5b6372;
+  --color-accent: #4b4ed8;
+  --color-on-accent: #ffffff;
+  --color-income: #0f7b55;
+  --color-expense: #c73a2a;
+  --shadow-raised: 0 8px 24px rgb(18 21 28 / 12%);
+
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
+
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --space-card: 20px;
+  --touch-target: 44px;
+
+  --motion-micro: 150ms;
+  --motion-panel: 220ms;
+  --motion-page: 280ms;
+  --motion-theme: 200ms;
+  --motion-stagger: 60ms;
+  --motion-count: 600ms;
+  --motion-pulse: 1400ms;
+  --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* Dark values appear twice on purpose: following the system, and chosen explicitly */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-bg: #0d1015;
+    --color-card: #151a22;
+    --color-line: #232a35;
+    --color-field-border: #66707f;
+    --color-text: #e9ecf2;
+    --color-muted: #9aa3b2;
+    --color-accent: #8e91ff;
+    --color-on-accent: #0d1015;
+    --color-income: #3dd39b;
+    --color-expense: #ff7a68;
+    --shadow-raised: 0 8px 24px rgb(0 0 0 / 45%);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0d1015;
+  --color-card: #151a22;
+  --color-line: #232a35;
+  --color-field-border: #66707f;
+  --color-text: #e9ecf2;
+  --color-muted: #9aa3b2;
+  --color-accent: #8e91ff;
+  --color-on-accent: #0d1015;
+  --color-income: #3dd39b;
+  --color-expense: #ff7a68;
+  --shadow-raised: 0 8px 24px rgb(0 0 0 / 45%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-micro: 0ms;
+    --motion-panel: 0ms;
+    --motion-page: 0ms;
+    --motion-theme: 0ms;
+    --motion-stagger: 0ms;
+    --motion-count: 0ms;
+    --motion-pulse: 0ms;
+  }
+}

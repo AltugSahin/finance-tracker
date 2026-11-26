@@ -39,3 +39,33 @@
 
 - Never ask for or commit real bank data. Test fixtures are entirely invented: no real names, IBANs or card numbers.
 - `imports/` and `*.statement.csv` are git-ignored for real statements; do not name source folders `imports`.
+
+## Design and motion rules
+
+Tokens live in `frontend/src/styles/tokens.css`; components use the tokens, never raw values.
+
+### Look
+
+- Fonts are self-hosted (`@fontsource-variable`): Inter for body text, Space Grotesk for headings and figures. No external font requests.
+- Light: background `#F5F6F8`, card `#FFFFFF`, line `#E7E9EE`, text `#12151C`, muted `#5B6372`, accent `#4B4ED8`, income `#0F7B55`, expense `#C73A2A`.
+- Dark: background `#0D1015`, card `#151A22`, line `#232A35`, text `#E9ECF2`, muted `#9AA3B2`, accent `#8E91FF`, income `#3DD39B`, expense `#FF7A68`.
+- Text on accent is white in light and `#0D1015` in dark. Form fields use `--color-field-border` (at least 3:1); `--color-line` is for separators only.
+- Theme switch offers system (default), light and dark.
+- Cards: 16px radius, 20px padding. Touch targets: at least 44px.
+- Amounts: tabular figures, right aligned, signed with `+` / `−`.
+- Layout: left menu plus content; stacked on phones.
+
+### Motion
+
+- Durations: micro 150ms (range 120–180), panel and dialog 220ms (200–260), page 280ms (250–320), theme colour change 200ms, bar stagger 60ms, count-up at most 600ms.
+- Easing: enter `cubic-bezier(0.2, 0.8, 0.2, 1)`, exit `cubic-bezier(0.4, 0, 1, 1)`.
+- Prefer animating `transform` and `opacity`, for performance. This is a principle, not a hard limit: small single elements (card shadow on hover, button background) may transition `box-shadow` or `background-color` directly. No layout-shifting animation.
+- Approved exception: the donut chart fills with `stroke-dashoffset`.
+- `prefers-reduced-motion`: all motion is off or instant. This is mandatory.
+- Micro: buttons scale to 0.98 when pressed; cards lift 2px with a shadow on hover; menu items fade their background; focus rings are clearly visible.
+- Loading shows skeletons. Empty states show a small illustration and guiding text.
+- Route changes: fade plus 8px slide, using View Transitions where supported, CSS otherwise.
+- Dashboard: KPI figures count up, bars rise from the bottom, the donut fills while rotating. First load only, never again when the month changes.
+- Lists: new transactions enter softly from above, deleted ones shrink away. Dialogs and toasts scale and fade in.
+- Libraries: CSS and View Transitions first. Ask the user before installing `motion`.
+- The charting approach (Recharts or hand-written SVG) is decided at the dashboard step.
