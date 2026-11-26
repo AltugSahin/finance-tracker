@@ -20,7 +20,8 @@
 ## Stack
 
 - Java 21, Spring Boot, Maven (`backend/`), PostgreSQL via `docker-compose.yml`, Testcontainers for tests, Flyway migrations. No H2.
-- React + Vite front end (planned).
+- React + Vite + TypeScript front end in `frontend/` (Node 22): React Router, TanStack Query, Vitest, ESLint, Prettier. TypeScript stays on 6.0 until typescript-eslint supports newer. UI text is Turkish; code stays English.
+- Front end checks: `npm test`, `npm run lint`, `npm run build`.
 
 ## Secrets
 
