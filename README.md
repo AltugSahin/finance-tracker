@@ -24,3 +24,10 @@ If you override values in `.env`, export them before starting the backend:
 ```bash
 cd backend && ./mvnw verify   # requires a running Docker daemon
 ```
+
+## API documentation
+
+With the backend running: Swagger UI at http://localhost:8080/swagger-ui.html,
+OpenAPI document at http://localhost:8080/v3/api-docs.
+
+Errors are returned as problem details (`application/problem+json`).
