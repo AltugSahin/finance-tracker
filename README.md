@@ -63,6 +63,18 @@ An account with transactions cannot be deleted (409, `code: ACCOUNT_HAS_TRANSACT
 with `PUT /api/v1/accounts/{id}` instead. Archived accounts accept no new transactions
 (409, `code: ACCOUNT_ARCHIVED`).
 
+## Reports
+
+All are grouped by currency; amounts of different currencies are never added.
+
+- `GET /api/v1/reports/summary?from&to` - income, expense, net
+- `GET /api/v1/reports/monthly?year` - the same for each of the twelve months
+- `GET /api/v1/reports/by-category?from&to&type` - totals and shares (`type` defaults to `EXPENSE`).
+  Subcategories are added to their parent; with `categoryId` the category and its subcategories are
+  listed separately.
+
+Each accepts `accountId`, `currency` and `categoryId` (including subcategories).
+
 ## Test
 
 ```bash

@@ -31,3 +31,5 @@
 ## Domain rules
 
 - A `categoryId` filter matches the selected category **and its subcategories**; selecting a subcategory matches only itself. Applies to transaction listing and to reports.
+- Category breakdown reports add subcategories to their top-level category. With a `categoryId` filter they list the selected category and its subcategories separately.
+- Reports are always grouped by currency.
