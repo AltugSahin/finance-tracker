@@ -129,12 +129,14 @@ public class StatementParser {
         private final Header header;
         private final DateTimeFormatter dates;
         private final AmountParser amounts;
+        private final boolean invertSign;
 
         RowReader(Header header, BankProfile profile) {
             this.header = header;
             this.dates = DateTimeFormatter.ofPattern(profile.datePattern(), Locale.ROOT)
                     .withResolverStyle(ResolverStyle.STRICT);
             this.amounts = new AmountParser(profile.decimalSeparator(), profile.groupingSeparator());
+            this.invertSign = profile.invertSign();
         }
 
         ParsedStatement.Row read(CSVRecord record) {
@@ -164,7 +166,8 @@ public class StatementParser {
             if (text.isEmpty()) {
                 throw new IllegalArgumentException("Amount is missing.");
             }
-            return amounts.parse(text);
+            BigDecimal amount = amounts.parse(text);
+            return invertSign ? amount.negate() : amount;
         }
 
         /** Debit is money out (negative), credit is money in. Exactly one of them must be set. */

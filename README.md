@@ -86,7 +86,17 @@ Profiles are defined in `backend/src/main/resources/import-profiles.yml`.
 
 A statement needs date and description columns plus either a signed amount column (negative =
 expense) or separate debit and credit columns. Excel files are not supported; save them as CSV.
-Keep real statements in `imports/` (git-ignored). The upload endpoint is not built yet.
+Set `invert-sign: true` in a profile for statements (often credit cards) that write spending as
+positive amounts.
+
+Import (multipart fields `file`, `accountId`, `profile`; at most 2 MB and 5000 rows):
+
+1. `POST /api/v1/imports/preview` - rows, errors and which rows are already imported
+2. `POST /api/v1/imports/commit` with the same file - imports the new rows
+
+`GET /api/v1/imports/profiles`, `GET /api/v1/imports`, and `DELETE /api/v1/imports/{id}` to undo one.
+Importing a file twice adds nothing; identical lines within a file are all kept.
+Keep real statements in `imports/` (git-ignored).
 
 ## Test
 

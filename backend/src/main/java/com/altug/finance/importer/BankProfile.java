@@ -10,7 +10,9 @@ public record BankProfile(
         char decimalSeparator,
         char groupingSeparator,
         Charset fallbackCharset,
-        Columns columns) {
+        Columns columns,
+        // For statements that write spending as positive; applies to the signed amount column only
+        boolean invertSign) {
 
     public BankProfile {
         if (decimalSeparator == groupingSeparator) {
