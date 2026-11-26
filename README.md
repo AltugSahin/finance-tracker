@@ -53,6 +53,11 @@ One level of subcategories is allowed, with the same type as the parent. The typ
 `POST /api/v1/transactions`, `GET|PUT|DELETE /api/v1/transactions/{id}`. The amount is positive with
 at most two decimals; `type` (`INCOME`/`EXPENSE`) gives the direction and must match the category.
 
+`GET /api/v1/transactions` lists them, newest first. Optional filters (combined with AND): `from`, `to`
+(inclusive, `yyyy-MM-dd`), `accountId`, `categoryId` (exact, subcategories not included), `type`, and
+`q` (searches description and note, case-insensitive, Turkish-aware). Paging: `page`, `size`
+(default 20, max 100), `sort=date|amount|createdAt,asc|desc`.
+
 An account with transactions cannot be deleted (409, `code: ACCOUNT_HAS_TRANSACTIONS`); archive it
 with `PUT /api/v1/accounts/{id}` instead. Archived accounts accept no new transactions
 (409, `code: ACCOUNT_ARCHIVED`).
