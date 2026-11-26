@@ -3,6 +3,7 @@ package com.altug.finance.category;
 import com.altug.finance.common.error.BadRequestException;
 import com.altug.finance.common.error.ConflictException;
 import com.altug.finance.common.error.ResourceNotFoundException;
+import com.altug.finance.recurring.RecurringRuleRepository;
 import com.altug.finance.transaction.TransactionRepository;
 import java.util.Arrays;
 import java.util.List;
@@ -20,10 +21,15 @@ public class CategoryService {
 
     private final CategoryRepository categories;
     private final TransactionRepository transactions;
+    private final RecurringRuleRepository recurringRules;
 
-    CategoryService(CategoryRepository categories, TransactionRepository transactions) {
+    CategoryService(
+            CategoryRepository categories,
+            TransactionRepository transactions,
+            RecurringRuleRepository recurringRules) {
         this.categories = categories;
         this.transactions = transactions;
+        this.recurringRules = recurringRules;
     }
 
     /** Seeds a new user's categories; {@code locale} is "tr" for Turkish, anything else is English. */
@@ -78,7 +84,9 @@ public class CategoryService {
 
     public void delete(Long userId, Long id) {
         Category category = find(userId, id);
-        if (categories.existsByParentId(id) || transactions.existsByCategoryId(id)) {
+        if (categories.existsByParentId(id)
+                || transactions.existsByCategoryId(id)
+                || recurringRules.existsByCategoryId(id)) {
             throw new ConflictException(IN_USE);
         }
         try {

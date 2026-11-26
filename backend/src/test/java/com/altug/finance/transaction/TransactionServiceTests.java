@@ -18,9 +18,9 @@ import com.altug.finance.common.error.ConflictException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -36,8 +36,12 @@ class TransactionServiceTests {
     @Mock
     private CategoryRepository categories;
 
-    @InjectMocks
     private TransactionService service;
+
+    @BeforeEach
+    void createService() {
+        service = new TransactionService(transactions, new TransactionReferences(accounts, categories));
+    }
 
     private final TransactionRequest request = new TransactionRequest(
             1L, 2L, TransactionType.EXPENSE, new BigDecimal("10.50"), LocalDate.of(2026, 1, 31), null, null);
