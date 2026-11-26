@@ -1,12 +1,25 @@
 # Finance Tracker
 
-Personal finance tracker: Spring Boot REST API (React front end planned).
+Personal finance tracker: Spring Boot REST API with a React front end (in progress).
 
 ## Requirements
 
 - JDK 21
-- Node 22 (front end, later)
+- Node 22.22.2 or newer (front end)
 - Docker (PostgreSQL for development, Testcontainers for tests)
+
+## Front end
+
+```bash
+cd frontend
+npm ci
+npm run dev      # http://localhost:5173, forwards /api to the backend on port 8080
+npm test
+npm run lint
+npm run build
+```
+
+The user interface is in Turkish.
 
 ## Setup
 
