@@ -42,6 +42,7 @@ In Swagger UI use the "Authorize" button to set the token.
 
 `GET|POST /api/v1/accounts`, `GET|PUT|DELETE /api/v1/accounts/{id}`. Users only see their own accounts.
 The currency (ISO 4217) is fixed at creation. Amounts are returned as strings with two decimals.
+`GET /api/v1/accounts/{id}/balance` returns opening balance + income - expenses (all dates).
 
 ## Categories
 

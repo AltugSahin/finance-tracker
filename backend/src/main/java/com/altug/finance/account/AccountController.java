@@ -36,6 +36,11 @@ public class AccountController {
         return accountService.get(userId, id);
     }
 
+    @GetMapping("/{id}/balance")
+    public BalanceResponse balance(@CurrentUserId Long userId, @PathVariable Long id) {
+        return accountService.balance(userId, id);
+    }
+
     @PostMapping
     public ResponseEntity<AccountResponse> create(
             @CurrentUserId Long userId,

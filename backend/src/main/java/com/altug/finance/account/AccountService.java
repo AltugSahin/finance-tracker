@@ -2,7 +2,9 @@ package com.altug.finance.account;
 
 import com.altug.finance.common.error.ConflictException;
 import com.altug.finance.common.error.ResourceNotFoundException;
+import com.altug.finance.common.money.Money;
 import com.altug.finance.transaction.TransactionRepository;
+import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -32,6 +34,14 @@ public class AccountService {
     @Transactional(readOnly = true)
     public AccountResponse get(Long userId, Long id) {
         return AccountResponse.from(find(userId, id));
+    }
+
+    /** Computed on every call rather than stored, so it cannot drift from the transactions. */
+    @Transactional(readOnly = true)
+    public BalanceResponse balance(Long userId, Long id) {
+        Account account = find(userId, id);
+        BigDecimal balance = account.getOpeningBalance().add(transactions.netAmountByAccountId(id));
+        return new BalanceResponse(id, account.getCurrency(), Money.normalize(balance));
     }
 
     public AccountResponse create(Long userId, CreateAccountRequest request) {
