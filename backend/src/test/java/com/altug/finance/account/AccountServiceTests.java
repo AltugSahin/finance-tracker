@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import com.altug.finance.common.error.ConflictException;
 import com.altug.finance.common.error.ResourceNotFoundException;
+import com.altug.finance.transaction.TransactionRepository;
 import java.math.BigDecimal;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -23,6 +24,9 @@ class AccountServiceTests {
 
     @Mock
     private AccountRepository accounts;
+
+    @Mock
+    private TransactionRepository transactions;
 
     @InjectMocks
     private AccountService service;
@@ -54,6 +58,18 @@ class AccountServiceTests {
         when(accounts.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("unique"));
 
         assertThatThrownBy(() -> service.create(7L, request)).isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void doesNotDeleteAnAccountWithTransactions() {
+        Account account = new Account(7L, "Wallet", AccountType.CASH, "TRY", BigDecimal.ZERO);
+        when(accounts.findByIdAndUserId(1L, 7L)).thenReturn(Optional.of(account));
+        when(transactions.existsByAccountId(1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.delete(7L, 1L))
+                .isInstanceOf(ConflictException.class)
+                .hasMessageContaining("archive the account");
+        verify(accounts, never()).delete(any());
     }
 
     @Test

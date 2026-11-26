@@ -2,6 +2,7 @@ package com.altug.finance.account;
 
 import com.altug.finance.common.error.ConflictException;
 import com.altug.finance.common.error.ResourceNotFoundException;
+import com.altug.finance.transaction.TransactionRepository;
 import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -14,9 +15,11 @@ public class AccountService {
     private static final String DUPLICATE_NAME = "An account with this name already exists.";
 
     private final AccountRepository accounts;
+    private final TransactionRepository transactions;
 
-    AccountService(AccountRepository accounts) {
+    AccountService(AccountRepository accounts, TransactionRepository transactions) {
         this.accounts = accounts;
+        this.transactions = transactions;
     }
 
     @Transactional(readOnly = true)
@@ -54,7 +57,23 @@ public class AccountService {
     }
 
     public void delete(Long userId, Long id) {
-        accounts.delete(find(userId, id));
+        Account account = find(userId, id);
+        if (transactions.existsByAccountId(id)) {
+            throw hasTransactions();
+        }
+        try {
+            accounts.delete(account);
+            accounts.flush();
+        } catch (DataIntegrityViolationException ex) {
+            // A transaction was added concurrently
+            throw hasTransactions();
+        }
+    }
+
+    private static ConflictException hasTransactions() {
+        return new ConflictException(
+                "The account has transactions and cannot be deleted. You can archive the account instead.",
+                "ACCOUNT_HAS_TRANSACTIONS");
     }
 
     private Account find(Long userId, Long id) {
