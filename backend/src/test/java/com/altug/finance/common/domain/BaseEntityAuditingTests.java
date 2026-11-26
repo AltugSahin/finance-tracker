@@ -3,6 +3,7 @@ package com.altug.finance.common.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
+import com.altug.finance.FinanceApplication;
 import com.altug.finance.TestcontainersConfiguration;
 import com.altug.finance.config.JpaAuditingConfig;
 import com.altug.testfixtures.AuditedSample;
@@ -20,7 +21,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.flyway.enabled=false"
 })
-@EntityScan(basePackageClasses = AuditedSample.class)
+@EntityScan(basePackageClasses = {FinanceApplication.class, AuditedSample.class})
 @Import({TestcontainersConfiguration.class, JpaAuditingConfig.class})
 class BaseEntityAuditingTests {
 
