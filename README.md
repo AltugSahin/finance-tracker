@@ -8,16 +8,35 @@ Personal finance tracker: Spring Boot REST API (React front end planned).
 - Node 22 (front end, later)
 - Docker (PostgreSQL for development, Testcontainers for tests)
 
+## Setup
+
+The backend needs a `JWT_SECRET` of at least 32 bytes. Generate one into `.env` (git-ignored),
+from the repository root:
+
+```bash
+printf '\nJWT_SECRET=%s\n' "$(openssl rand -base64 48)" >> .env
+chmod 600 .env
+```
+
+The database settings have local defaults. To change them, add the variables listed in
+`.env.example` to `.env`. PostgreSQL applies the password only when its volume is first created.
+
 ## Run
 
 ```bash
 docker compose up -d db
+set -a; source .env; set +a
 cd backend && ./mvnw spring-boot:run
 curl http://localhost:8080/actuator/health
 ```
 
-If you override values in `.env`, export them before starting the backend:
-`set -a; source .env; set +a`
+## Authentication
+
+- `POST /api/v1/auth/register` with `email`, `password` (8+ characters), `displayName`
+- `POST /api/v1/auth/login` returns an access token valid for one hour
+- Send it as `Authorization: Bearer <token>`; `GET /api/v1/auth/me` returns the current user
+
+In Swagger UI use the "Authorize" button to set the token.
 
 ## Test
 
