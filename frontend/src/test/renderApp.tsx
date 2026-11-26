@@ -21,7 +21,9 @@ export function fakeApi(replies: Replies) {
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
     calls.push({ method, path, body })
 
-    const reply = replies[`${method} ${path}`] ?? [404]
+    // An exact path first, then the same path with any query string
+    const reply = replies[`${method} ${path}`] ??
+      replies[`${method} ${path.split('?')[0]}`] ?? [404]
     const [status, answer] = typeof reply === 'function' ? reply(body) : reply
     return new Response(answer === undefined ? null : JSON.stringify(answer), { status })
   })
@@ -45,5 +47,5 @@ export function renderSignedIn(path: string, replies: Replies) {
     </QueryClientProvider>,
   )
   // Changing "replies" changes what the fake API answers from now on
-  return { api, replies: all }
+  return { api, replies: all, router }
 }

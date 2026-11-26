@@ -6,6 +6,7 @@ import { LoginPage } from '../features/auth/LoginPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
 import { CategoriesPage } from '../features/categories/CategoriesPage'
 import { HomePage } from '../features/home/HomePage'
+import { LazyTransactionsPage } from '../features/transactions/LazyTransactionsPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 
 export const routes: RouteObject[] = [
@@ -24,6 +25,7 @@ export const routes: RouteObject[] = [
         Component: Layout,
         children: [
           { index: true, Component: HomePage },
+          { path: 'transactions', Component: LazyTransactionsPage },
           { path: 'accounts', Component: AccountsPage },
           { path: 'categories', Component: CategoriesPage },
         ],

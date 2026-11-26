@@ -20,6 +20,9 @@ export function Layout() {
           <NavLink to="/" end viewTransition>
             {t('menu.overview')}
           </NavLink>
+          <NavLink to="/transactions" viewTransition>
+            {t('menu.transactions')}
+          </NavLink>
           <NavLink to="/accounts" viewTransition>
             {t('menu.accounts')}
           </NavLink>
