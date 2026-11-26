@@ -3,6 +3,7 @@ package com.altug.finance.account;
 import com.altug.finance.common.error.ConflictException;
 import com.altug.finance.common.error.ResourceNotFoundException;
 import com.altug.finance.common.money.Money;
+import com.altug.finance.recurring.RecurringRuleRepository;
 import com.altug.finance.transaction.TransactionRepository;
 import java.math.BigDecimal;
 import java.util.List;
@@ -18,10 +19,15 @@ public class AccountService {
 
     private final AccountRepository accounts;
     private final TransactionRepository transactions;
+    private final RecurringRuleRepository recurringRules;
 
-    AccountService(AccountRepository accounts, TransactionRepository transactions) {
+    AccountService(
+            AccountRepository accounts,
+            TransactionRepository transactions,
+            RecurringRuleRepository recurringRules) {
         this.accounts = accounts;
         this.transactions = transactions;
+        this.recurringRules = recurringRules;
     }
 
     @Transactional(readOnly = true)
@@ -70,6 +76,11 @@ public class AccountService {
         Account account = find(userId, id);
         if (transactions.existsByAccountId(id)) {
             throw hasTransactions();
+        }
+        if (recurringRules.existsByAccountId(id)) {
+            throw new ConflictException(
+                    "The account has recurring rules. Delete them first, or archive the account.",
+                    "ACCOUNT_HAS_RECURRING_RULES");
         }
         try {
             accounts.delete(account);

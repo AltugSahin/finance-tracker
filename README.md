@@ -98,6 +98,14 @@ Import (multipart fields `file`, `accountId`, `profile`; at most 2 MB and 5000 r
 Importing a file twice adds nothing; identical lines within a file are all kept.
 Keep real statements in `imports/` (git-ignored).
 
+## Recurring transactions
+
+`GET|POST /api/v1/recurring`, `GET|PUT|DELETE /api/v1/recurring/{id}`. `frequency` is `DAILY`, `WEEKLY`,
+`MONTHLY` or `YEARLY`, every `interval` units (1-365), from `startDate` to an optional `endDate`.
+Dates are anchored to the start date: monthly from 31 January gives the last day of February, then
+31 March. Resuming a paused rule skips the occurrences that fell into the pause.
+Rules do not create transactions yet.
+
 ## Test
 
 ```bash

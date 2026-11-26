@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import com.altug.finance.common.error.ConflictException;
 import com.altug.finance.common.error.ResourceNotFoundException;
+import com.altug.finance.recurring.RecurringRuleRepository;
 import com.altug.finance.transaction.TransactionRepository;
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -27,6 +28,9 @@ class AccountServiceTests {
 
     @Mock
     private TransactionRepository transactions;
+
+    @Mock
+    private RecurringRuleRepository recurringRules;
 
     @InjectMocks
     private AccountService service;
