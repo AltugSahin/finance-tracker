@@ -104,7 +104,21 @@ Keep real statements in `imports/` (git-ignored).
 `MONTHLY` or `YEARLY`, every `interval` units (1-365), from `startDate` to an optional `endDate`.
 Dates are anchored to the start date: monthly from 31 January gives the last day of February, then
 31 March. Resuming a paused rule skips the occurrences that fell into the pause.
-Rules do not create transactions yet.
+Due transactions are created at startup and then hourly while the application runs, including
+missed ones; `POST /api/v1/recurring/{id}/run` does it immediately. "Today" is decided by
+`app.time-zone` (default `Europe/Istanbul`, override with `APP_TIME_ZONE`). Dates that fall due while
+the account is archived are skipped.
+
+## Known limitations
+
+- A transaction entered by hand is not recognised as a duplicate of the same line imported later.
+- Deleting an imported transaction and importing the file again brings it back.
+- Editing an imported transaction does not make the file add it again.
+- Undoing an import deletes all of its transactions, including ones edited since.
+- Imported transactions have no category.
+- Recurring transactions are only created while the application is running (it catches up at start).
+- Amounts are limited to two decimals, and there is no currency conversion or transfer between accounts.
+- Login attempts are not rate limited; add that before exposing the application to the internet.
 
 ## Test
 
