@@ -12,7 +12,7 @@ export default defineConfig({
     setupFiles: './src/test/setup.ts',
     // A cold first test transforms a charting library; leave room beyond the 5 s element wait
     testTimeout: 15000,
-    // Stylesheets are empty in tests, except the tokens that a test checks
-    css: { include: /tokens\.css/ },
+    // Stylesheets are empty in tests, except the ones that tests check
+    css: { include: /(tokens|components)\.css/ },
   },
 })

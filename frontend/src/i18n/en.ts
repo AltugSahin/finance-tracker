@@ -75,6 +75,7 @@ export const en: typeof tr = {
     noYearData: 'No transactions this year yet.',
     byCategory: 'Expenses in {{month}}',
     noExpenses: 'No expenses this month yet.',
+    donutHint: 'Expense breakdown chart. Use the arrow keys to move between slices.',
     recent: 'Recent transactions',
     allTransactions: 'All transactions',
   },

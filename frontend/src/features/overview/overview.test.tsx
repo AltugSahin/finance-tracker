@@ -1,8 +1,9 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setLanguage } from '../../i18n'
 import { fromCents, sumAmounts, toCents } from '../../lib/decimal'
+import styles from '../../styles/components.css?raw'
 import tokens from '../../styles/tokens.css?raw'
 import { renderSignedIn, type Replies } from '../../test/renderApp'
 import { monthRange } from './overviewApi'
@@ -194,6 +195,88 @@ describe('overview', () => {
 
     expect(await screen.findByText('Henüz hesabın yok')).toBeInTheDocument()
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+  })
+})
+
+describe('chart tooltips and focus', () => {
+  const figure = () => screen.getByRole('group', { name: /Gider dağılımı grafiği/ })
+  const slices = () => document.querySelectorAll('.donut .recharts-pie-sector')
+  const tooltip = () => screen.queryByRole('tooltip')
+  const dimmed = () =>
+    [...document.querySelectorAll('.donut path.recharts-sector')].map((slice) =>
+      slice.classList.contains('donut__slice--dimmed'),
+    )
+
+  async function openDonut() {
+    open()
+    await kpi('Toplam bakiye')
+    await waitFor(() => expect(slices()).toHaveLength(2))
+  }
+
+  it('describes and highlights the slice under the pointer', async () => {
+    await openDonut()
+    expect(tooltip()).not.toBeInTheDocument()
+
+    await userEvent.hover(slices()[0])
+    expect(text(tooltip()!)).toBe('Market−₺200,00%79,84')
+    expect(dimmed()).toEqual([false, true])
+
+    await userEvent.hover(slices()[1])
+    expect(text(tooltip()!)).toBe('Kategorisiz−₺50,50%20,16')
+    expect(dimmed()).toEqual([true, false])
+
+    await userEvent.unhover(slices()[1])
+    expect(tooltip()).not.toBeInTheDocument()
+    expect(dimmed()).toEqual([false, false])
+  })
+
+  it('is reached with the keyboard and walked with the arrow keys', async () => {
+    await openDonut()
+
+    act(() => figure().focus())
+    expect(tooltip()).toHaveTextContent('Market')
+    await userEvent.keyboard('{ArrowRight}')
+    expect(tooltip()).toHaveTextContent('Kategorisiz')
+    await userEvent.keyboard('{ArrowRight}')
+    expect(tooltip()).toHaveTextContent('Market')
+    await userEvent.keyboard('{Escape}')
+    expect(tooltip()).not.toBeInTheDocument()
+  })
+
+  it('is not focused by a mouse click', async () => {
+    await openDonut()
+
+    await userEvent.click(slices()[0])
+
+    expect(document.activeElement).toBe(document.body)
+    // Nothing inside the drawing can take focus by itself
+    expect(figure().querySelector('[tabindex="0"]')).toBeNull()
+    // false means the default action, focusing, was prevented
+    expect(fireEvent.mouseDown(document.querySelector('.chart svg')!)).toBe(false)
+  })
+
+  it('shows the month under the pointer in the bar chart', async () => {
+    open()
+    await kpi('Toplam bakiye')
+    await waitFor(() => expect(document.querySelector('path.bar-rise')).not.toBeNull())
+    const chart = document.querySelector('.chart .recharts-wrapper')!
+
+    // The plot starts after the 48 px axis and has one band per month
+    const band = (600 - 48 - 10) / 12
+    fireEvent.mouseMove(chart, { clientX: 48 + 5 + band * (month - 0.5), clientY: 100 })
+
+    await waitFor(() =>
+      expect(text(document.querySelector<HTMLElement>('.chart .chart__tooltip')!)).toContain(
+        '+₺1.000,00−₺250,50',
+      ),
+    )
+  })
+
+  it('draws focus rings for the keyboard only and lets the bar chart fill its card', () => {
+    expect(styles).toMatch(/\.donut__figure:focus-visible\s*{[^}]*outline:/)
+    expect(styles).toMatch(/:focus:not\(:focus-visible\)\s*{\s*outline: none/)
+    expect(styles).toMatch(/\.charts > \.card\s*{[^}]*flex-direction: column/)
+    expect(styles).toMatch(/\.chart__plot\s*{[^}]*flex: 1;[^}]*min-height:/)
   })
 })
 
