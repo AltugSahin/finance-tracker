@@ -47,6 +47,27 @@ cd backend && ./mvnw spring-boot:run
 curl http://localhost:8080/actuator/health
 ```
 
+## Demo data
+
+A year of invented data for a demo user: accounts in TRY and USD, over 150 transactions and a few
+recurring rules. It runs only with the `demo` profile (never together with `prod` or `production`).
+Use a separate database so it never mixes with your own data:
+
+```bash
+set -a; source .env; set +a                 # for JWT_SECRET
+export POSTGRES_PORT=5433                   # after .env, so it wins
+docker compose -p finance-demo up -d db
+
+read -rs "DEMO_PASSWORD?Choose a demo password (8+ characters): "; echo
+export DEMO_PASSWORD
+cd backend && SPRING_PROFILES_ACTIVE=demo ./mvnw spring-boot:run
+```
+
+Sign in as `demo@example.com` with that password. Stop your normal backend first (both use port 8080).
+Seeding is skipped if the demo user already exists. To throw the demo away:
+`docker compose -p finance-demo down -v`. The `read` line is for zsh; in bash use
+`read -rsp "Demo password: " DEMO_PASSWORD`.
+
 ## Authentication
 
 - `POST /api/v1/auth/register` with `email`, `password` (8+ characters), `displayName`, and optional `locale` (`en` default, or `tr`) for the default categories
