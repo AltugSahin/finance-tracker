@@ -1,5 +1,6 @@
 package com.altug.finance.transaction;
 
+import io.swagger.v3.oas.annotations.Parameter;
 import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.format.annotation.DateTimeFormat.ISO;
@@ -11,5 +12,8 @@ public record TransactionFilter(
         Long accountId,
         Long categoryId,
         TransactionType type,
-        String q) {
+        String q,
+        @Parameter(description = "Only transactions created by this recurring rule. A rule of another "
+                + "user, or one that does not exist, matches nothing.")
+        Long recurringRuleId) {
 }

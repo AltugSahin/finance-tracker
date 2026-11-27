@@ -153,6 +153,8 @@ export const en: typeof tr = {
       all: 'All',
       unknown: 'Not found',
       clear: 'Clear filters',
+      fromRule: 'Created by this rule',
+      removeRule: 'Remove the rule filter',
       invalidRange: 'The from date cannot be after the to date.',
     },
     pagination: {

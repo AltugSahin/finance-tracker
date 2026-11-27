@@ -35,6 +35,10 @@ final class TransactionSpecifications {
                 predicates.add(root.get("categoryId")
                         .in(categoryWithSubcategories(query, cb, userId, filter.categoryId())));
             }
+            // The user restriction above also covers this: another user's rule id finds nothing
+            if (filter.recurringRuleId() != null) {
+                predicates.add(cb.equal(root.get("recurringRuleId"), filter.recurringRuleId()));
+            }
             if (filter.type() != null) {
                 predicates.add(cb.equal(root.get("type"), filter.type()));
             }

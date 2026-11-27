@@ -137,7 +137,7 @@ class TransactionSpecificationsTests {
 
     private List<String> find(
             LocalDate from, LocalDate to, Long accountId, Long categoryId, TransactionType type, String q) {
-        TransactionFilter filter = new TransactionFilter(from, to, accountId, categoryId, type, q);
+        TransactionFilter filter = new TransactionFilter(from, to, accountId, categoryId, type, q, null);
         return transactions.findAll(TransactionSpecifications.matching(user, filter)).stream()
                 .map(Transaction::getDescription)
                 .toList();

@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ApiError } from '../../api/client'
@@ -13,7 +12,6 @@ import { accountKeys, type Account } from '../accounts/accountsApi'
 import type { Category } from '../categories/categoriesApi'
 import { transactionKeys } from '../transactions/transactionsApi'
 import { recurringKeys, runRule, updateRule, withActive, type RecurringRule } from './recurringApi'
-import { createdTransactionsLink } from './ruleDates'
 
 interface RuleCardProps {
   rule: RecurringRule
@@ -38,9 +36,6 @@ export function RuleCard({ rule, account, category, onEdit, onDelete }: RuleCard
   const queryClient = useQueryClient()
   const toast = useToast()
   const name = rule.description || t('transactions.noDescription')
-  // Where the last run found what it created
-  const [createdLink, setCreatedLink] = useState<string>()
-
   // Rules or accounts may have changed elsewhere, which is why an action can fail
   const refreshRules = () =>
     Promise.all(
@@ -60,12 +55,8 @@ export function RuleCard({ rule, account, category, onEdit, onDelete }: RuleCard
   })
 
   const run = useMutation({
-    // The date before running is where the new transactions start
-    mutationFn: async () => ({ ...(await runRule(rule.id)), from: rule.nextRunDate }),
-    onSuccess: async ({ created, from }) => {
-      setCreatedLink(
-        created > 0 && from ? createdTransactionsLink({ ...rule, from, to: today() }) : undefined,
-      )
+    mutationFn: () => runRule(rule.id),
+    onSuccess: async () => {
       await Promise.all(
         [recurringKeys.all, transactionKeys.all, accountKeys.all].map((queryKey) =>
           queryClient.invalidateQueries({ queryKey }),
@@ -134,10 +125,7 @@ export function RuleCard({ rule, account, category, onEdit, onDelete }: RuleCard
         <Button
           aria-label={label(t('recurring.run'))}
           disabled={!rule.active || archived || ended || run.isPending}
-          onClick={() => {
-            setCreatedLink(undefined)
-            run.mutate()
-          }}
+          onClick={() => run.mutate()}
         >
           {run.isPending ? t('recurring.running') : t('recurring.run')}
         </Button>
@@ -163,8 +151,12 @@ export function RuleCard({ rule, account, category, onEdit, onDelete }: RuleCard
             {run.data.created > 0
               ? t('recurring.created', { count: run.data.created })
               : t('recurring.nothingDue')}{' '}
-            {createdLink && (
-              <Link to={createdLink} aria-label={t('recurring.viewOf', { name })} viewTransition>
+            {run.data.created > 0 && (
+              <Link
+                to={`/transactions?rule=${rule.id}`}
+                aria-label={t('recurring.viewOf', { name })}
+                viewTransition
+              >
                 {t('recurring.viewCreated')}
               </Link>
             )}

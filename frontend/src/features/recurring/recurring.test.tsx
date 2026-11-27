@@ -2,10 +2,9 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { setLanguage } from '../../i18n'
-import { today } from '../../lib/dates'
 import { renderSignedIn, type Replies } from '../../test/renderApp'
 import type { RecurringRule } from './recurringApi'
-import { createdTransactionsLink, movesToMonthEnd } from './ruleDates'
+import { movesToMonthEnd } from './ruleDates'
 
 const account = (id: number, name: string, archived = false) => ({
   id,
@@ -303,10 +302,7 @@ describe('run now', () => {
 
     expect(await screen.findByText(/3 işlem oluşturuldu\./)).toBeInTheDocument()
     const link = screen.getByRole('link', { name: 'Örnek kira: oluşturulan işlemleri gör' })
-    expect(link).toHaveAttribute(
-      'href',
-      `/transactions?from=2020-01-31&to=${today()}&account=1&type=EXPENSE&q=%C3%96rnek+kira`,
-    )
+    expect(link).toHaveAttribute('href', '/transactions?rule=100')
     expect(api.sent('POST', '/recurring/100/run')).toHaveLength(1)
   })
 
@@ -340,17 +336,5 @@ describe('rule dates', () => {
     expect(movesToMonthEnd('YEARLY', '2028-02-29')).toBe(true)
     expect(movesToMonthEnd('YEARLY', '2026-01-31')).toBe(false)
     expect(movesToMonthEnd('DAILY', '2026-01-31')).toBe(false)
-  })
-
-  it('leaves the search out of the link without a description', () => {
-    const link = createdTransactionsLink({
-      accountId: 4,
-      type: 'INCOME',
-      description: null,
-      from: '2026-01-01',
-      to: '2026-02-01',
-    })
-
-    expect(link).toBe('/transactions?from=2026-01-01&to=2026-02-01&account=4&type=INCOME')
   })
 })
