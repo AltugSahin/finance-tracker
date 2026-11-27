@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { setLanguage } from '../../i18n'
@@ -117,6 +117,39 @@ describe('transaction list', () => {
     await userEvent.click(retry)
 
     expect(await row('Haftalık alışveriş')).toBeInTheDocument()
+  })
+})
+
+describe('recurring rule filter', () => {
+  const filtered = '/transactions?recurringRuleId=100&sort=date%2Cdesc&page=0&size=20'
+
+  it('is taken from the address, shown as a badge and can be removed', async () => {
+    const { api, router } = open('/transactions?rule=100', {
+      [`GET ${filtered}`]: [200, page([groceries])],
+    })
+    await table()
+
+    expect(screen.getByText('Bu kuraldan gelenler')).toBeInTheDocument()
+    expect(api.sent('GET', filtered)).toHaveLength(1)
+
+    await click('Kural filtresini kaldır')
+
+    expect(await row('Açıklama yok')).toBeInTheDocument()
+    expect(router.state.location.search).toBe('')
+    expect(screen.queryByText('Bu kuraldan gelenler')).not.toBeInTheDocument()
+  })
+
+  it('is cleared with the other filters and ignored when it is not an id', async () => {
+    const { router } = open('/transactions?rule=100', {
+      [`GET ${filtered}`]: [200, page([])],
+    })
+    expect(await screen.findByText('Filtreye uyan işlem yok')).toBeInTheDocument()
+
+    await click('Filtreleri temizle')
+    expect(router.state.location.search).toBe('')
+
+    await act(() => router.navigate('/transactions?rule=abc'))
+    expect(screen.queryByText('Bu kuraldan gelenler')).not.toBeInTheDocument()
   })
 })
 

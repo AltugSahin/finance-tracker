@@ -14,6 +14,8 @@ export interface Filters {
   category: string
   type: TransactionType | ''
   q: string
+  /** Id of the recurring rule that created the transactions. */
+  rule: string
   sort: SortOption
   /** One based. */
   page: number
@@ -37,6 +39,7 @@ export function readFilters(params: URLSearchParams): Filters {
     category: value('category', ID),
     type: type === 'INCOME' || type === 'EXPENSE' ? type : '',
     q: (params.get('q') ?? '').slice(0, 100),
+    rule: value('rule', ID),
     sort: sortOptions.includes(sort) ? sort : 'date,desc',
     page: Number(value('page', ID)) || 1,
   }
@@ -69,6 +72,7 @@ export function toApiQuery(filters: Filters): string {
     categoryId: filters.category,
     type: filters.type,
     q: filters.q.trim(),
+    recurringRuleId: filters.rule,
   }
   for (const [name, value] of Object.entries(names)) {
     if (value) {
@@ -82,9 +86,8 @@ export function toApiQuery(filters: Filters): string {
 }
 
 export function isFiltered(filters: Filters) {
-  return Boolean(
-    filters.from || filters.to || filters.account || filters.category || filters.type || filters.q,
-  )
+  const { from, to, account, category, type, q, rule } = filters
+  return Boolean(from || to || account || category || type || q || rule)
 }
 
 export function hasInvalidRange(filters: Filters) {

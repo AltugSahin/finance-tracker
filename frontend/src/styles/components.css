@@ -609,6 +609,14 @@
   align-self: end;
 }
 
+.filters__rule {
+  display: flex;
+  align-self: end;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
 .table-card {
   overflow-x: auto;
 }

@@ -89,6 +89,58 @@ class TransactionListingIntegrationTests extends AbstractIntegrationTest {
                 .extractingPath("$.totalItems").isEqualTo(0);
     }
 
+    @Test
+    void filtersByRecurringRule() throws UnsupportedEncodingException {
+        long rule = createRuleWithTwoOccurrences("77");
+        createRuleWithTwoOccurrences("88");
+
+        assertThat(list("?recurringRuleId=" + rule))
+                .hasStatusOk()
+                .bodyJson()
+                .hasPathSatisfying("$.totalItems", total -> assertThat(total).isEqualTo(2))
+                .hasPathSatisfying("$.items[*].amount",
+                        amounts -> assertThat(amounts).asArray().containsExactly("77.00", "77.00"));
+        // Combines with the other criteria
+        assertThat(list("?recurringRuleId=" + rule + "&from=2026-02-01"))
+                .bodyJson()
+                .extractingPath("$.totalItems").isEqualTo(1);
+        assertThat(list("")).bodyJson().extractingPath("$.totalItems").isEqualTo(7);
+    }
+
+    @Test
+    void findsNothingForAnotherUsersOrAMissingRule() throws UnsupportedEncodingException {
+        long rule = createRuleWithTwoOccurrences("77");
+        String intruder = newUserAuthorization();
+
+        for (long id : new long[] {rule, Long.MAX_VALUE}) {
+            assertThat(mvc.get().uri(TRANSACTIONS + "?recurringRuleId=" + id)
+                    .header(HttpHeaders.AUTHORIZATION, intruder))
+                    .hasStatusOk()
+                    .bodyJson()
+                    .hasPathSatisfying("$.totalItems", total -> assertThat(total).isEqualTo(0))
+                    .hasPathSatisfying("$.items", items -> assertThat(items).asArray().isEmpty());
+        }
+        assertThat(list("?recurringRuleId=abc")).hasStatus(400);
+    }
+
+    /** A monthly rule that ended in the past, run once: transactions on 31 January and 28 February. */
+    private long createRuleWithTwoOccurrences(String amount) throws UnsupportedEncodingException {
+        long accountId = id(post("/api/v1/accounts", """
+                {"name": "Bank %s", "type": "BANK", "currency": "TRY"}
+                """.formatted(amount)));
+        long ruleId = id(post("/api/v1/recurring", """
+                {"accountId": %d, "type": "EXPENSE", "amount": %s, "frequency": "MONTHLY",
+                 "startDate": "2026-01-31", "endDate": "2026-02-28"}
+                """.formatted(accountId, amount)));
+        assertThat(post("/api/v1/recurring/" + ruleId + "/run", "")).hasStatusOk();
+        return ruleId;
+    }
+
+    private static long id(MvcTestResult created) throws UnsupportedEncodingException {
+        assertThat(created).hasStatus(201);
+        return JsonPath.<Number>read(created.getResponse().getContentAsString(), "$.id").longValue();
+    }
+
     private MvcTestResult list(String query) {
         return mvc.get().uri(TRANSACTIONS + query).header(HttpHeaders.AUTHORIZATION, owner).exchange();
     }

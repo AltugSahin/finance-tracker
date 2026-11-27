@@ -150,6 +150,8 @@ export const tr = {
       all: 'Tümü',
       unknown: 'Bulunamadı',
       clear: 'Filtreleri temizle',
+      fromRule: 'Bu kuraldan gelenler',
+      removeRule: 'Kural filtresini kaldır',
       invalidRange: 'Başlangıç tarihi bitiş tarihinden sonra olamaz.',
     },
     pagination: {

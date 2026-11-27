@@ -128,6 +128,19 @@ export function TransactionFilters({
         ))}
         {missing(filters.category, categories)}
       </SelectField>
+      {/* Set by following a link; it has no field, only this badge to see and remove it */}
+      {filters.rule && (
+        <div className="filters__rule">
+          <span className="badge">{t('transactions.filters.fromRule')}</span>
+          <Button
+            variant="secondary"
+            aria-label={t('transactions.filters.removeRule')}
+            onClick={() => onChange({ rule: '' })}
+          >
+            ×
+          </Button>
+        </div>
+      )}
       {isFiltered(filters) && (
         <Button variant="secondary" className="filters__clear" onClick={onClear}>
           {t('transactions.filters.clear')}
