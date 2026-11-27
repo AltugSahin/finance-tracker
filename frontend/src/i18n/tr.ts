@@ -72,6 +72,7 @@ export const tr = {
     noYearData: 'Bu yıl henüz işlem yok.',
     byCategory: '{{month}} giderleri',
     noExpenses: 'Bu ay henüz gider yok.',
+    donutHint: 'Gider dağılımı grafiği. Dilimler arasında ok tuşlarıyla gezin.',
     recent: 'Son işlemler',
     allTransactions: 'Tüm işlemler',
   },

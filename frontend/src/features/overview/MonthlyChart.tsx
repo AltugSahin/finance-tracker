@@ -69,13 +69,17 @@ export function MonthlyChart(props: {
           {t('transactions.type.EXPENSE')}
         </li>
       </ul>
-      <div className="chart__plot" aria-hidden="true">
+      <div
+        className="chart__plot"
+        // A click must not focus the chart; arrow keys work once it is reached with the keyboard
+        onMouseDown={(event) => event.preventDefault()}
+      >
         <ResponsiveContainer
           width="100%"
           height="100%"
           initialDimension={{ width: 600, height: 260 }}
         >
-          <BarChart data={data} barGap={2}>
+          <BarChart data={data} barGap={2} aria-label={t('overview.monthly', { year })}>
             <CartesianGrid vertical={false} stroke="var(--color-line)" />
             <XAxis dataKey="name" tickLine={false} axisLine={false} />
             <YAxis

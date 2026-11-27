@@ -779,12 +779,34 @@
   margin-bottom: 1rem;
 }
 
+/* Cards in a row are equally tall; the bar chart takes the height that is left */
+.charts > .card {
+  display: flex;
+  flex-direction: column;
+}
+
 .chart {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   margin: 0;
 }
 
 .chart__plot {
-  height: 16.25rem;
+  position: relative;
+  flex: 1;
+  min-height: 16.25rem;
+}
+
+/* Out of the flow, so that the chart's own size never stretches the card */
+.chart__plot > .recharts-responsive-container {
+  position: absolute;
+  inset: 0;
+}
+
+/* Focus rings inside charts are for the keyboard only */
+.recharts-wrapper :focus:not(:focus-visible) {
+  outline: none;
 }
 
 .recharts-cartesian-axis-tick-value {
@@ -795,6 +817,7 @@
 .chart__tooltip {
   padding: 0.5rem 0.75rem;
   background: var(--color-card);
+  color: var(--color-text);
   border: 1px solid var(--color-field-border);
   border-radius: var(--radius-control);
   box-shadow: var(--shadow-raised);
@@ -843,8 +866,35 @@
   gap: 1rem;
 }
 
-.donut__plot {
+.donut__figure {
+  position: relative;
   margin: 0 auto;
+  border-radius: 50%;
+}
+
+.donut__slice {
+  transition: opacity var(--motion-micro) var(--ease-enter);
+}
+
+.donut__slice--dimmed {
+  opacity: 0.45;
+}
+
+/* Sits above the middle of its slice and never takes the pointer away from it */
+.donut__tooltip {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: 12rem;
+  transform: translate(-50%, calc(-100% - 0.5rem));
+  pointer-events: none;
+}
+
+.donut__figure:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
 }
 
 @keyframes donut-turn {
