@@ -5,10 +5,10 @@ import { Amount } from '../../components/ui/Amount'
 import { Button } from '../../components/ui/Button'
 import { currentLanguage } from '../../i18n'
 import { formatDate } from '../../lib/dates'
+import { enterFrom, leaveTo, motionTokens, type RowChange } from '../../lib/listMotion'
 import type { Account } from '../accounts/accountsApi'
 import type { Category } from '../categories/categoriesApi'
 import type { SortOption } from './filters'
-import { enterFrom, leaveTo, motionTokens, type RowChange } from './rowMotion'
 import type { Transaction } from './transactionsApi'
 
 interface TransactionTableProps {

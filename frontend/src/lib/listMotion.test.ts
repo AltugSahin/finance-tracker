@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import tokens from '../../styles/tokens.css?raw'
-import { enterFrom, leaveTo, motionTokens } from './rowMotion'
+import tokens from '../styles/tokens.css?raw'
+import { enterFrom, leaveTo, motionTokens } from './listMotion'
 
 describe('row motion', () => {
   it('animates only the new row entering and the deleted row leaving', () => {

@@ -7,7 +7,7 @@ import { RegisterPage } from '../features/auth/RegisterPage'
 import { ImportPage } from '../features/statements/ImportPage'
 import { CategoriesPage } from '../features/categories/CategoriesPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
-import { LazyOverviewPage, LazyTransactionsPage } from './pages'
+import { LazyOverviewPage, LazyRecurringPage, LazyTransactionsPage } from './pages'
 
 export const routes: RouteObject[] = [
   {
@@ -28,6 +28,7 @@ export const routes: RouteObject[] = [
           { path: 'transactions', Component: LazyTransactionsPage },
           { path: 'accounts', Component: AccountsPage },
           { path: 'categories', Component: CategoriesPage },
+          { path: 'recurring', Component: LazyRecurringPage },
           { path: 'import', Component: ImportPage },
         ],
       },
