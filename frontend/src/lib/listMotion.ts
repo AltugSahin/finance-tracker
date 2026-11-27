@@ -7,7 +7,7 @@ export const motionTokens = {
 }
 
 export interface RowChange {
-  /** The row just created, which should enter. */
+  /** The row or card just created, which should enter. */
   added?: number
   /** The row just deleted, which should shrink away. */
   deleted?: number

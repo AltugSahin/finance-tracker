@@ -6,7 +6,7 @@ import { Button } from '../../components/ui/Button'
 import { SelectField, TextField } from '../../components/ui/Field'
 import { useToast } from '../../components/ui/toastContext'
 import { currentLanguage, type MessageKey } from '../../i18n'
-import { parseAmountInput, toAmountInput } from '../../lib/amountInput'
+import { parsePositiveAmount, toAmountInput } from '../../lib/amountInput'
 import { compareNames } from '../../lib/compareNames'
 import { today } from '../../lib/dates'
 import { errorMessage } from '../../lib/errorMessage'
@@ -21,6 +21,7 @@ import {
   type TransactionType,
   type TransactionValues,
 } from './transactionsApi'
+import { TypeToggle } from './TypeToggle'
 
 interface TransactionFormProps {
   transaction?: Transaction
@@ -78,17 +79,15 @@ export function TransactionForm(props: TransactionFormProps) {
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    const parsed = parseAmountInput(amount, currentLanguage())
-    // Positive only; the type carries the direction
-    const positive = parsed !== null && /[1-9]/.test(parsed) && !parsed.startsWith('-')
+    const parsed = parsePositiveAmount(amount, currentLanguage())
     const found: typeof errors = {
-      amount: positive ? undefined : 'transactions.form.amountInvalid',
+      amount: parsed ? undefined : 'transactions.form.amountInvalid',
       date: date ? undefined : 'transactions.form.dateRequired',
       account: accountId ? undefined : 'transactions.form.accountRequired',
     }
     setErrors(found)
     save.reset()
-    if (parsed !== null && positive && date && accountId) {
+    if (parsed && date && accountId) {
       save.mutate({
         accountId: Number(accountId),
         categoryId: categoryId ? Number(categoryId) : null,
@@ -111,21 +110,7 @@ export function TransactionForm(props: TransactionFormProps) {
 
   return (
     <form className="form" onSubmit={submit} noValidate>
-      <fieldset className="segmented">
-        <legend className="visually-hidden">{t('transactions.form.type')}</legend>
-        {(['EXPENSE', 'INCOME'] as const).map((option) => (
-          <label key={option}>
-            <input
-              type="radio"
-              name="transaction-type"
-              className="visually-hidden"
-              checked={type === option}
-              onChange={() => changeType(option)}
-            />
-            <span>{t(`transactions.type.${option}`)}</span>
-          </label>
-        ))}
-      </fieldset>
+      <TypeToggle value={type} onChange={changeType} />
       <TextField
         label={t('transactions.form.amount')}
         inputMode="decimal"

@@ -25,3 +25,9 @@ export function parseAmountInput(text: string, language: Language): string | nul
 export function toAmountInput(value: string, language: Language): string {
   return value.replace('.', notations[language].decimal)
 }
+
+/** An amount above zero, as transactions need; the type carries the direction. */
+export function parsePositiveAmount(text: string, language: Language): string | null {
+  const parsed = parseAmountInput(text, language)
+  return parsed !== null && !parsed.startsWith('-') && /[1-9]/.test(parsed) ? parsed : null
+}

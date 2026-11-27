@@ -7,3 +7,6 @@ export const LazyOverviewPage = lazyPage(
 export const LazyTransactionsPage = lazyPage(
   async () => (await import('../features/transactions/TransactionsPage')).TransactionsPage,
 )
+export const LazyRecurringPage = lazyPage(
+  async () => (await import('../features/recurring/RecurringPage')).RecurringPage,
+)

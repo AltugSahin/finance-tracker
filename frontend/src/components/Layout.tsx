@@ -23,6 +23,9 @@ export function Layout() {
           <NavLink to="/transactions" viewTransition>
             {t('menu.transactions')}
           </NavLink>
+          <NavLink to="/recurring" viewTransition>
+            {t('menu.recurring')}
+          </NavLink>
           <NavLink to="/accounts" viewTransition>
             {t('menu.accounts')}
           </NavLink>
