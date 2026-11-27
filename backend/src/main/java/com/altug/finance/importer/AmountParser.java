@@ -22,18 +22,18 @@ final class AmountParser {
                 "[+-]?(\\d{1,3}(" + group + "\\d{3})+|\\d+)(" + point + "\\d+)?");
     }
 
-    /** @throws IllegalArgumentException with a message meant for the user */
+    /** @throws RowException saying what is wrong with the text */
     BigDecimal parse(String text) {
         if (!format.matcher(text).matches()) {
-            throw new IllegalArgumentException("Invalid amount format.");
+            throw new RowException(RowProblem.INVALID_AMOUNT);
         }
         BigDecimal value = new BigDecimal(text.replace(grouping, "").replace(decimal, '.'))
                 .stripTrailingZeros();
         if (value.scale() > Money.SCALE) {
-            throw new IllegalArgumentException("Amount has more than " + Money.SCALE + " decimals.");
+            throw new RowException(RowProblem.TOO_MANY_DECIMALS);
         }
         if (value.precision() - value.scale() > Money.INTEGER_DIGITS) {
-            throw new IllegalArgumentException("Amount is too large.");
+            throw new RowException(RowProblem.AMOUNT_TOO_LARGE);
         }
         return Money.normalize(value);
     }
