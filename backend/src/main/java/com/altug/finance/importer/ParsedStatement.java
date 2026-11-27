@@ -15,6 +15,6 @@ public record ParsedStatement(List<Row> rows, List<RowError> errors) {
     public record Row(long row, LocalDate date, TransactionType type, BigDecimal amount, String description) {
     }
 
-    public record RowError(long row, String message) {
+    public record RowError(long row, RowProblem code, String message) {
     }
 }

@@ -4,6 +4,7 @@ import { GuestOnly, RequireAuth } from '../features/auth/guards'
 import { AccountsPage } from '../features/accounts/AccountsPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { RegisterPage } from '../features/auth/RegisterPage'
+import { ImportPage } from '../features/statements/ImportPage'
 import { CategoriesPage } from '../features/categories/CategoriesPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { LazyOverviewPage, LazyTransactionsPage } from './pages'
@@ -27,6 +28,7 @@ export const routes: RouteObject[] = [
           { path: 'transactions', Component: LazyTransactionsPage },
           { path: 'accounts', Component: AccountsPage },
           { path: 'categories', Component: CategoriesPage },
+          { path: 'import', Component: ImportPage },
         ],
       },
     ],

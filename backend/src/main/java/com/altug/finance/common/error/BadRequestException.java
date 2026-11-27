@@ -12,4 +12,10 @@ public class BadRequestException extends ErrorResponseException {
                 ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail),
                 null);
     }
+
+    /** @param code stable identifier that clients can map to their own message */
+    public BadRequestException(String detail, String code) {
+        this(detail);
+        getBody().setProperty("code", code);
+    }
 }

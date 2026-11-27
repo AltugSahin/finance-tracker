@@ -39,7 +39,8 @@ class ImportIntegrationTests extends AbstractIntegrationTest {
                 .hasPathSatisfying("$.newCount", v -> assertThat(v).isEqualTo(3))
                 .hasPathSatisfying("$.duplicateCount", v -> assertThat(v).isEqualTo(0))
                 .hasPathSatisfying("$.rows[0].amount", v -> assertThat(v).isEqualTo("45.00"))
-                .hasPathSatisfying("$.errors[0].row", v -> assertThat(v).isEqualTo(5));
+                .hasPathSatisfying("$.errors[0].row", v -> assertThat(v).isEqualTo(5))
+                .hasPathSatisfying("$.errors[0].code", v -> assertThat(v).isEqualTo("INVALID_DATE"));
 
         assertThat(transactionCount()).isZero();
     }
@@ -173,7 +174,10 @@ class ImportIntegrationTests extends AbstractIntegrationTest {
     @Test
     void rejectsArchivedAccountsUnknownProfilesAndUnreadableFiles() {
         assertThat(upload(owner, "preview", account, "nope", TWO_COFFEES)).hasStatus(400);
-        assertThat(upload("commit", account, "just some text\n")).hasStatus(400);
+        assertThat(upload("commit", account, "just some text\n"))
+                .hasStatus(400)
+                .bodyJson()
+                .extractingPath("$.code").isEqualTo("NO_HEADER_ROW");
         assertThat(get("/api/v1/imports/profiles"))
                 .bodyJson()
                 .extractingPath("$").asArray().containsExactly("generic-en", "generic-tr");

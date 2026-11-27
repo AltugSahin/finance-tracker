@@ -29,6 +29,9 @@ export function Layout() {
           <NavLink to="/categories" viewTransition>
             {t('menu.categories')}
           </NavLink>
+          <NavLink to="/import" viewTransition>
+            {t('menu.statements')}
+          </NavLink>
         </nav>
         <div className="sidebar__footer">
           <span>{user.data?.email}</span>

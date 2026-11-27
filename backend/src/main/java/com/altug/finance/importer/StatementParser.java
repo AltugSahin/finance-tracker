@@ -44,7 +44,8 @@ public class StatementParser {
         }
         if (header == null) {
             throw new BadRequestException(
-                    "No header row with the expected columns was found. Check the file and the profile.");
+                    "No header row with the expected columns was found. Check the file and the profile.",
+                    "NO_HEADER_ROW");
         }
 
         RowReader reader = new RowReader(header, profile);
@@ -56,11 +57,13 @@ public class StatementParser {
             }
             try {
                 rows.add(reader.read(record));
-            } catch (IllegalArgumentException ex) {
-                errors.add(new ParsedStatement.RowError(record.getRecordNumber(), ex.getMessage()));
+            } catch (RowException ex) {
+                errors.add(new ParsedStatement.RowError(
+                        record.getRecordNumber(), ex.problem(), ex.getMessage()));
             }
             if (rows.size() + errors.size() > MAX_ROWS) {
-                throw new BadRequestException("A statement may contain at most " + MAX_ROWS + " rows.");
+                throw new BadRequestException(
+                        "A statement may contain at most " + MAX_ROWS + " rows.", "TOO_MANY_ROWS");
             }
         }
         return new ParsedStatement(rows, errors);
@@ -87,7 +90,7 @@ public class StatementParser {
         try (CSVParser parser = CSVParser.parse(text, format)) {
             return parser.getRecords();
         } catch (IOException | UncheckedIOException ex) {
-            throw new BadRequestException("The file is not a readable CSV file.");
+            throw new BadRequestException("The file is not a readable CSV file.", "UNREADABLE_FILE");
         }
     }
 
@@ -143,7 +146,7 @@ public class StatementParser {
             LocalDate date = date(cell(record, header.date()));
             BigDecimal signed = header.amount() >= 0 ? signedAmount(record) : debitOrCredit(record);
             if (signed.signum() == 0) {
-                throw new IllegalArgumentException("Amount is zero.");
+                throw new RowException(RowProblem.ZERO_AMOUNT);
             }
             return new ParsedStatement.Row(
                     record.getRecordNumber(),
@@ -157,14 +160,14 @@ public class StatementParser {
             try {
                 return LocalDate.parse(text, dates);
             } catch (DateTimeParseException ex) {
-                throw new IllegalArgumentException("Invalid date.");
+                throw new RowException(RowProblem.INVALID_DATE);
             }
         }
 
         private BigDecimal signedAmount(CSVRecord record) {
             String text = cell(record, header.amount());
             if (text.isEmpty()) {
-                throw new IllegalArgumentException("Amount is missing.");
+                throw new RowException(RowProblem.MISSING_AMOUNT);
             }
             BigDecimal amount = amounts.parse(text);
             return invertSign ? amount.negate() : amount;
@@ -175,10 +178,10 @@ public class StatementParser {
             BigDecimal debit = optionalAmount(cell(record, header.debit()));
             BigDecimal credit = optionalAmount(cell(record, header.credit()));
             if (debit.signum() != 0 && credit.signum() != 0) {
-                throw new IllegalArgumentException("Both debit and credit are filled in.");
+                throw new RowException(RowProblem.DEBIT_AND_CREDIT);
             }
             if (credit.signum() < 0) {
-                throw new IllegalArgumentException("Credit amount is negative.");
+                throw new RowException(RowProblem.NEGATIVE_CREDIT);
             }
             // Some banks already write debits with a minus sign
             return debit.signum() != 0 ? debit.abs().negate() : credit;

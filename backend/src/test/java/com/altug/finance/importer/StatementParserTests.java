@@ -103,6 +103,12 @@ class StatementParserTests {
 
         assertThat(result.rows()).extracting("description").containsExactly("Geçerli satır");
         assertThat(result.errors())
+                .extracting("code")
+                .containsExactly(
+                        RowProblem.INVALID_DATE, RowProblem.INVALID_DATE, RowProblem.INVALID_AMOUNT,
+                        RowProblem.TOO_MANY_DECIMALS, RowProblem.ZERO_AMOUNT, RowProblem.MISSING_AMOUNT,
+                        RowProblem.INVALID_DATE);
+        assertThat(result.errors())
                 .extracting("row", "message")
                 .containsExactly(
                         tuple(2L, "Invalid date."),

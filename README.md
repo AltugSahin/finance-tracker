@@ -22,7 +22,8 @@ npm run build
 The interface is available in Turkish (default) and English. Screens so far: login and registration, an overview (balance and this month's figures, monthly and
 category charts, recent transactions, one currency at a time), accounts (balance,
 archive, delete), categories (expense and income tabs, subcategories, colours) and transactions
-(table, filters kept in the address so a link can be shared, sorting, paging, add/edit/delete).
+(table, filters kept in the address so a link can be shared, sorting, paging, add/edit/delete) and a statement import wizard (drag and drop, preview with skipped and rejected rows,
+undo; sample files with made-up data in `frontend/public/samples/`).
 
 ## Setup
 
@@ -112,6 +113,7 @@ Import (multipart fields `file`, `accountId`, `profile`; at most 2 MB and 5000 r
 
 `GET /api/v1/imports/profiles`, `GET /api/v1/imports`, and `DELETE /api/v1/imports/{id}` to undo one.
 Importing a file twice adds nothing; identical lines within a file are all kept.
+Rejected files and rows carry a stable `code` (for example `NO_HEADER_ROW`, `INVALID_DATE`).
 Keep real statements in `imports/` (git-ignored).
 
 ## Recurring transactions

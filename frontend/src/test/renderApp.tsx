@@ -18,7 +18,8 @@ export function fakeApi(replies: Replies) {
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     const method = init?.method ?? 'GET'
     const path = url.replace('/api/v1', '')
-    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
+    // JSON is parsed; multipart forms are recorded as they are
+    const body = typeof init?.body === 'string' ? JSON.parse(init.body) : (init?.body ?? undefined)
     calls.push({ method, path, body })
 
     // An exact path first, then the same path with any query string
