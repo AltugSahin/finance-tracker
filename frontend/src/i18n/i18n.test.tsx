@@ -34,7 +34,7 @@ describe('interface language', () => {
     expect(await screen.findByRole('heading', { name: 'Hesaplar' })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('tr')
 
-    await userEvent.click(screen.getByRole('radio', { name: 'English' }))
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Dil' }), 'English')
 
     expect(screen.getByRole('heading', { name: 'Accounts' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'New account' })).toBeInTheDocument()

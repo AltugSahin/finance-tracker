@@ -10,6 +10,8 @@ export const tr = {
     loading: 'Yükleniyor',
   },
   menu: {
+    open: 'Menüyü aç',
+    close: 'Menüyü kapat',
     label: 'Ana menü',
     overview: 'Genel bakış',
     accounts: 'Hesaplar',

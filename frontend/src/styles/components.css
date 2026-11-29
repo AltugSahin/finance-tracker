@@ -14,6 +14,71 @@
   border-right: 1px solid var(--color-line);
 }
 
+.sidebar__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.sidebar__toggle {
+  display: none;
+}
+
+.sidebar__panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line);
+}
+
+.user__avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.user__email {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preferences {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.mini-select {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  background: var(--color-card);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
 .sidebar__footer {
   display: flex;
   flex-direction: column;
@@ -50,6 +115,7 @@
 .menu a {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
   min-height: var(--touch-target);
   padding: 0 var(--space-3);
   border-radius: var(--radius-control);
@@ -64,8 +130,13 @@
 
 .menu a.active {
   background-color: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  box-shadow: inset 3px 0 var(--color-accent);
   color: var(--color-text);
   font-weight: 600;
+}
+
+.menu a.active svg {
+  color: var(--color-accent);
 }
 
 .content {
@@ -85,6 +156,19 @@
   .sidebar {
     border-right: 0;
     border-bottom: 1px solid var(--color-line);
+  }
+
+  .sidebar__toggle {
+    display: inline-grid;
+  }
+
+  .sidebar__panel {
+    display: none;
+  }
+
+  .sidebar__panel--open {
+    display: flex;
+    animation: page-enter var(--motion-panel) var(--ease-enter) both;
   }
 
   .sidebar__footer {

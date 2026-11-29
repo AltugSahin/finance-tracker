@@ -4,7 +4,8 @@ import { applyTheme, saveTheme, storedTheme, type ThemeChoice } from './theme'
 
 const options: ThemeChoice[] = ['system', 'light', 'dark']
 
-export function ThemeSwitch() {
+/** "compact" is a single drop-down, for the sidebar. */
+export function ThemeSwitch({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation()
   const [choice, setChoice] = useState(storedTheme)
 
@@ -12,6 +13,23 @@ export function ThemeSwitch() {
     setChoice(next)
     saveTheme(next)
     applyTheme(next)
+  }
+
+  if (compact) {
+    return (
+      <select
+        className="mini-select"
+        aria-label={t('theme.label')}
+        value={choice}
+        onChange={(event) => choose(event.target.value as ThemeChoice)}
+      >
+        {options.map((option) => (
+          <option key={option} value={option}>
+            {t(`theme.${option}`)}
+          </option>
+        ))}
+      </select>
+    )
   }
 
   return (

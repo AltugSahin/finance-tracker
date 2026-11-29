@@ -13,6 +13,8 @@ export const en: typeof tr = {
     loading: 'Loading',
   },
   menu: {
+    open: 'Open menu',
+    close: 'Close menu',
     label: 'Main menu',
     overview: 'Overview',
     accounts: 'Accounts',

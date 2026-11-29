@@ -122,6 +122,41 @@ describe('session', () => {
     expect(screen.queryByText(/süresi doldu/)).not.toBeInTheDocument()
   })
 
+  it('shows who is signed in, with the avatar letter and compact choices', async () => {
+    tokenStore.start('token')
+    open('/')
+
+    const email = await screen.findByTitle(user.email)
+    expect(email).toHaveTextContent(user.email)
+    expect(email.previousElementSibling).toHaveTextContent('D')
+    expect(screen.getByRole('combobox', { name: 'Dil' })).toHaveValue('tr')
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Tema' }), 'Koyu')
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark')
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Tema' }), 'Sistem')
+  })
+
+  it('opens the narrow screen menu and closes it again', async () => {
+    tokenStore.start('token')
+    open('/')
+
+    const toggle = await screen.findByRole('button', { name: 'Menüyü aç' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    await userEvent.click(toggle)
+    expect(screen.getByRole('button', { name: 'Menüyü kapat' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    await userEvent.keyboard('{Escape}')
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(toggle)
+    await userEvent.click(screen.getByRole('link', { name: 'Hesaplar' }))
+    expect(await screen.findByRole('button', { name: 'Menüyü aç' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  })
+
   it('offers a retry when the server fails', async () => {
     tokenStore.start('token')
     replies['GET /auth/me'] = [400, {}]
