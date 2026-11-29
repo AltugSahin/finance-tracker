@@ -15,7 +15,11 @@
 
 ## Git workflow
 
-- The repository is not on GitHub yet. Do each step on a local `feature/<step>` branch and merge into `main` with `--no-ff` once tests pass. Do not add a remote or push.
+- The repository is on GitHub: `origin` = https://github.com/AltugSahin/finance-tracker
+- Do each step on a local `feature/<name>` branch and merge into `main` with `--no-ff` once tests pass.
+- Push only when the user explicitly asks.
+- No force push, no history rewriting, no branch deletion.
+- Do not add another remote.
 
 ## Stack
 

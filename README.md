@@ -78,7 +78,7 @@ These steps start the application with a year of invented demo data, in a databa
 ### 1. Get the code
 
 ```bash
-git clone <repository-url> finance-tracker
+git clone https://github.com/AltugSahin/finance-tracker.git
 cd finance-tracker
 ```
 
