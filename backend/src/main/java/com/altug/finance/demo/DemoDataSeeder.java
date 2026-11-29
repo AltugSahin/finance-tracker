@@ -135,37 +135,37 @@ public class DemoDataSeeder implements ApplicationRunner {
         }
 
         void recurring() {
-            rule(bank, "Maaş", TransactionType.INCOME, "62000", "Örnek maaş ödemesi", 1);
-            rule(bank, "Kira", TransactionType.EXPENSE, "18500", "Örnek ev kirası", 1);
-            rule(bank, "Faturalar", TransactionType.EXPENSE, "449.90", "Örnek internet aboneliği", 15);
-            rule(dollars, "Maaş", TransactionType.INCOME, "650", "Örnek danışmanlık ödemesi", 1);
-            rule(dollars, "Eğlence", TransactionType.EXPENSE, "11.99", "Örnek yazılım aboneliği", 5);
+            rule(bank, "Maaş", TransactionType.INCOME, "62000", "Maaş", 1);
+            rule(bank, "Kira", TransactionType.EXPENSE, "18500", "Ev kirası", 1);
+            rule(bank, "Faturalar", TransactionType.EXPENSE, "449.90", "İnternet faturası", 15);
+            rule(dollars, "Maaş", TransactionType.INCOME, "650", "Danışmanlık ödemesi", 1);
+            rule(dollars, "Eğlence", TransactionType.EXPENSE, "11.99", "Yazılım aboneliği", 5);
         }
 
         void everyday() {
             for (int month = 0; month < MONTHS; month++) {
                 LocalDate start = firstDay.plusMonths(month);
                 for (int week = 0; week < 4; week++) {
-                    spend(bank, "Market", start, 2 + week * 7, 900, 2400, "Örnek market alışverişi");
+                    spend(bank, "Market", start, 2 + week * 7, 900, 2400, "Haftalık market");
                     // Every other week: cash has no top-ups, as there are no transfers between accounts
                     if (week % 2 == 0) {
-                        spend(cash, "Yeme İçme", start, 4 + week * 7, 150, 550, "Örnek kafe");
+                        spend(cash, "Yeme İçme", start, 4 + week * 7, 150, 550, "Kafe");
                     }
                 }
-                spend(bank, "Faturalar", start, 8, 450, 1100, "Örnek elektrik faturası");
-                spend(bank, "Faturalar", start, 12, 200, 600, "Örnek su faturası");
-                spend(bank, "Yakıt", start, 6, 1200, 2200, "Örnek akaryakıt");
-                spend(cash, "Toplu Taşıma", start, 3, 250, 500, "Örnek ulaşım kartı");
-                spend(bank, "Alışveriş", start, 18, 500, 3500, "Örnek mağaza");
-                spend(bank, "Eğlence", start, 22, 200, 900, "Örnek sinema ve etkinlik");
+                spend(bank, "Faturalar", start, 8, 450, 1100, "Elektrik faturası");
+                spend(bank, "Faturalar", start, 12, 200, 600, "Su faturası");
+                spend(bank, "Yakıt", start, 6, 1200, 2200, "Akaryakıt");
+                spend(cash, "Toplu Taşıma", start, 3, 250, 500, "Ulaşım kartı yüklemesi");
+                spend(bank, "Alışveriş", start, 18, 500, 3500, "Giyim alışverişi");
+                spend(bank, "Eğlence", start, 22, 200, 900, "Sinema bileti");
                 if (month % 3 == 1) {
-                    spend(bank, "Sağlık", start, 16, 600, 2500, "Örnek eczane ve muayene");
-                    spend(bank, "Eğitim", start, 20, 800, 2000, "Örnek kurs ücreti");
+                    spend(bank, "Sağlık", start, 16, 600, 2500, "Eczane");
+                    spend(bank, "Eğitim", start, 20, 800, 2000, "Dil kursu");
                 }
                 if (month % 4 == 2) {
                     add(bank, "Yatırım", TransactionType.INCOME, amount(700, 1800), start.plusDays(24),
-                            "Örnek yatırım getirisi");
-                    spend(dollars, "Alışveriş", start, 21, 20, 120, "Örnek yurt dışı alışverişi");
+                            "Birikim getirisi");
+                    spend(dollars, "Alışveriş", start, 21, 20, 120, "Yurt dışı alışverişi");
                 }
             }
         }

@@ -64,7 +64,8 @@ cd backend && SPRING_PROFILES_ACTIVE=demo ./mvnw spring-boot:run
 ```
 
 Sign in as `demo@example.com` with that password. Stop your normal backend first (both use port 8080).
-Seeding is skipped if the demo user already exists. To throw the demo away:
+Seeding is skipped if the demo user already exists. An older demo keeps its old data until you
+throw it away. To do that:
 `docker compose -p finance-demo down -v`. The `read` line is for zsh; in bash use
 `read -rsp "Demo password: " DEMO_PASSWORD`.
 

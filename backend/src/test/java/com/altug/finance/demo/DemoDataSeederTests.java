@@ -62,6 +62,10 @@ class DemoDataSeederTests {
         return transactions.findAll().stream().filter(t -> t.getUserId().equals(user)).toList();
     }
 
+    private List<String> descriptions() {
+        return demoTransactions().stream().map(Transaction::getDescription).distinct().toList();
+    }
+
     @Test
     void createsAUserThatCanSignIn() {
         assertThat(auth.login(new LoginRequest(DemoDataSeeder.EMAIL, PASSWORD)).accessToken()).isNotBlank();
@@ -105,6 +109,13 @@ class DemoDataSeederTests {
 
         assertThat(demoTransactions()).hasSize(before);
         assertThat(accounts.list(demoUser())).hasSize(3);
+    }
+
+    @Test
+    void describesTransactionsNaturally() {
+        assertThat(descriptions())
+                .contains("Haftalık market", "Sinema bileti", "İnternet faturası", "Kafe", "Maaş")
+                .allSatisfy(text -> assertThat(text).isNotBlank().doesNotContain("Örnek", "@"));
     }
 
     @Test
