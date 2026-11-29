@@ -60,6 +60,7 @@ export const tr = {
     addFirst: 'İlk hesabını ekle',
   },
   overview: {
+    description: 'Bakiyen ve bu ayki gelir giderin tek bakışta',
     currency: 'Para birimi',
     kpi: {
       balance: 'Toplam bakiye',
@@ -77,6 +78,7 @@ export const tr = {
     allTransactions: 'Tüm işlemler',
   },
   accounts: {
+    description: 'Nakit, banka ve kart hesaplarının bakiyelerini takip et',
     title: 'Hesaplar',
     new: 'Yeni hesap',
     editTitle: 'Hesabı düzenle',
@@ -117,6 +119,7 @@ export const tr = {
       'Bu hesaba bağlı tekrarlayan işlemler olduğu için silinemez. Önce onları sil ya da hesabı arşivle.',
   },
   transactions: {
+    intro: 'Tüm gelir ve giderlerini ara, süz, düzenle',
     title: 'İşlemler',
     new: 'Yeni işlem',
     editTitle: 'İşlemi düzenle',
@@ -325,6 +328,7 @@ export const tr = {
     deleteConfirm: '"{{name}}" kuralı silinecek. Daha önce oluşturduğu işlemler silinmez.',
   },
   categories: {
+    description: 'Gelir ve giderlerini grupladığın başlıkları yönet',
     title: 'Kategoriler',
     new: 'Yeni kategori',
     editTitle: 'Kategoriyi düzenle',

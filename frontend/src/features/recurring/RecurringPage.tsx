@@ -3,6 +3,8 @@ import { AnimatePresence, domAnimation, LazyMotion, useReducedMotion } from 'mot
 import * as m from 'motion/react-m'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Plus } from 'lucide-react'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { Link } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { CardSkeletons } from '../../components/ui/CardSkeletons'
@@ -90,16 +92,19 @@ export function RecurringPage() {
 
   return (
     <>
-      <div className="page-header">
-        <h1>{t('recurring.title')}</h1>
-        <Button
-          disabled={!canAdd || !categories.data}
-          onClick={() => dialog.show({ kind: 'create' })}
-        >
-          {t('recurring.new')}
-        </Button>
-      </div>
-      <p className="muted">{t('recurring.intro')}</p>
+      <PageHeader
+        title={t('recurring.title')}
+        description={t('recurring.intro')}
+        action={
+          <Button
+            disabled={!canAdd || !categories.data}
+            onClick={() => dialog.show({ kind: 'create' })}
+          >
+            <Plus size={18} aria-hidden="true" />
+            {t('recurring.new')}
+          </Button>
+        }
+      />
       {accounts.data && !canAdd && (
         <p>
           {t('recurring.needAccount')}{' '}

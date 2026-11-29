@@ -21,6 +21,7 @@
 
 - Java 21, Spring Boot, Maven (`backend/`), PostgreSQL via `docker-compose.yml`, Testcontainers for tests, Flyway migrations. No H2.
 - React + Vite + TypeScript front end in `frontend/` (Node 22): React Router, TanStack Query, Vitest, ESLint, Prettier. TypeScript stays on 6.0 until typescript-eslint supports newer. Code stays English.
+- Icons: `lucide-react` (approved). Decorative icons are `aria-hidden`; icon-only actions use `IconButton` with an `aria-label`.
 - Interface languages: Turkish (default) and English through `react-i18next`. Every user-facing text goes in `frontend/src/i18n/{tr,en}.ts`; never hard-code it or show two languages at once. Keep message keys, not translated strings, in state. Server error texts are not shown; map status or `code` to a key.
 - Front end checks: `npm test`, `npm run lint`, `npm run build`.
 

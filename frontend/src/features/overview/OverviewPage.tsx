@@ -1,5 +1,6 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { Link, useSearchParams } from 'react-router'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { ErrorState } from '../../components/ui/ErrorState'
@@ -132,9 +133,12 @@ export function OverviewPage() {
 
   return (
     <>
-      <h1>
-        {user.data ? t('home.welcomeName', { name: user.data.displayName }) : t('home.welcome')}
-      </h1>
+      <PageHeader
+        title={
+          user.data ? t('home.welcomeName', { name: user.data.displayName }) : t('home.welcome')
+        }
+        description={t('overview.description')}
+      />
       {accounts.data?.length === 0 ? (
         <div className="card card--static">
           <EmptyState title={t('home.noAccounts')}>

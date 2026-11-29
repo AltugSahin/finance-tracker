@@ -1,8 +1,9 @@
 import { AnimatePresence, domAnimation, LazyMotion, useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useTranslation } from 'react-i18next'
+import { Pencil, Trash2 } from 'lucide-react'
 import { Amount } from '../../components/ui/Amount'
-import { Button } from '../../components/ui/Button'
+import { IconButton } from '../../components/ui/IconButton'
 import { currentLanguage } from '../../i18n'
 import { formatDate } from '../../lib/dates'
 import { enterFrom, leaveTo, motionTokens, type RowChange } from '../../lib/listMotion'
@@ -128,20 +129,19 @@ export function TransactionTable(props: TransactionTableProps) {
                   </td>
                   <td role="cell" className="transactions__actions">
                     <div className="actions actions--end">
-                      <Button
-                        variant="secondary"
-                        aria-label={t('transactions.editOf', { name })}
+                      <IconButton
+                        icon={Pencil}
+                        label={t('transactions.editOf', { name })}
+                        tooltip={t('common.edit')}
                         onClick={() => props.onEdit(item)}
-                      >
-                        {t('common.edit')}
-                      </Button>
-                      <Button
-                        variant="danger"
-                        aria-label={t('transactions.deleteOf', { name })}
+                      />
+                      <IconButton
+                        icon={Trash2}
+                        danger
+                        label={t('transactions.deleteOf', { name })}
+                        tooltip={t('common.delete')}
                         onClick={() => props.onDelete(item)}
-                      >
-                        {t('common.delete')}
-                      </Button>
+                      />
                     </div>
                   </td>
                 </m.tr>

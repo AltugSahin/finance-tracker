@@ -1,6 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Plus } from 'lucide-react'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
@@ -81,15 +83,19 @@ export function TransactionsPage() {
 
   return (
     <>
-      <div className="page-header">
-        <h1>{t('transactions.title')}</h1>
-        <Button
-          disabled={!canAdd || !categories.data}
-          onClick={() => dialog.show({ kind: 'create' })}
-        >
-          {t('transactions.new')}
-        </Button>
-      </div>
+      <PageHeader
+        title={t('transactions.title')}
+        description={t('transactions.intro')}
+        action={
+          <Button
+            disabled={!canAdd || !categories.data}
+            onClick={() => dialog.show({ kind: 'create' })}
+          >
+            <Plus size={18} aria-hidden="true" />
+            {t('transactions.new')}
+          </Button>
+        }
+      />
       {accounts.data && !canAdd && (
         <p>
           {t('transactions.needAccount')}{' '}

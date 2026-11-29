@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Plus } from 'lucide-react'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { CardSkeletons } from '../../components/ui/CardSkeletons'
 import { Dialog } from '../../components/ui/Dialog'
@@ -73,10 +75,16 @@ export function CategoriesPage() {
 
   return (
     <>
-      <div className="page-header">
-        <h1>{t('categories.title')}</h1>
-        <Button onClick={() => dialog.show({ kind: 'create' })}>{t('categories.new')}</Button>
-      </div>
+      <PageHeader
+        title={t('categories.title')}
+        description={t('categories.description')}
+        action={
+          <Button onClick={() => dialog.show({ kind: 'create' })}>
+            <Plus size={18} aria-hidden="true" />
+            {t('categories.new')}
+          </Button>
+        }
+      />
 
       <Tabs
         label={t('categories.typeTabs')}

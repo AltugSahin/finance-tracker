@@ -63,6 +63,7 @@ export const en: typeof tr = {
     addFirst: 'Add your first account',
   },
   overview: {
+    description: 'Your balance and this month’s income and expenses at a glance',
     currency: 'Currency',
     kpi: {
       balance: 'Total balance',
@@ -80,6 +81,7 @@ export const en: typeof tr = {
     allTransactions: 'All transactions',
   },
   accounts: {
+    description: 'Follow the balances of your cash, bank and card accounts',
     title: 'Accounts',
     new: 'New account',
     editTitle: 'Edit account',
@@ -120,6 +122,7 @@ export const en: typeof tr = {
       'This account has recurring rules, so it cannot be deleted. Delete them first, or archive the account.',
   },
   transactions: {
+    intro: 'Search, filter and edit all your income and expenses',
     title: 'Transactions',
     new: 'New transaction',
     editTitle: 'Edit transaction',
@@ -330,6 +333,7 @@ export const en: typeof tr = {
     deleteConfirm: 'The rule "{{name}}" will be deleted. Transactions it already created are kept.',
   },
   categories: {
+    description: 'Manage the groups for your income and expenses',
     title: 'Categories',
     new: 'New category',
     editTitle: 'Edit category',
