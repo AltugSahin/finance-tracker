@@ -26,36 +26,48 @@ entirely with free and open-source tools.
 | API documentation | springdoc-openapi (Swagger UI) |
 | Tests | JUnit, Testcontainers, Vitest, Testing Library, ESLint, Prettier |
 
-<!--
 ## Screenshots
 
-Add the images to docs/screenshots/ with these names, then remove the comment markers around this
-section.
+The interface in Turkish, filled with the invented demo data. Click an image to see it in full size.
 
-**Overview**
+<p align="center">
+<a href="docs/screenshots/overview.png"><img src="docs/screenshots/overview.png" width="100%" alt="Overview page with total balance, this month’s income, expense and net figures, a bar chart of monthly income and expenses and a donut chart of expenses by category"></a>
+<br>
+Overview: this month's figures and charts, one currency at a time
+</p>
 
-![Overview](docs/screenshots/overview.png)
-
-**Transactions**
-
-![Transactions](docs/screenshots/transactions.png)
-
-**Accounts**
-
-![Accounts](docs/screenshots/accounts.png)
-
-**Statement import**
-
-![Statement import](docs/screenshots/import.png)
-
-**Recurring transactions**
-
-![Recurring transactions](docs/screenshots/recurring.png)
-
-**Overview, dark theme**
-
-![Overview, dark theme](docs/screenshots/overview-dark.png)
--->
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/screenshots/transactions.png"><img src="docs/screenshots/transactions.png" width="100%" alt="Transaction list with a search and filter bar, income and expense totals shown separately for TRY and USD, and rows with date, description, category, account and amount"></a>
+<p align="center">Transactions: filters, totals per currency and the list</p>
+</td>
+<td width="50%" valign="top">
+<a href="docs/screenshots/transactions-dark.png"><img src="docs/screenshots/transactions-dark.png" width="100%" alt="The transaction list in the dark theme, with income in green and expenses in red on a dark background"></a>
+<p align="center">The same screen in the dark theme</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/screenshots/accounts.png"><img src="docs/screenshots/accounts.png" width="100%" alt="Three account cards, a dollar savings account, cash and a current account, each with its currency, balance and edit, archive and delete buttons"></a>
+<p align="center">Accounts and their balances</p>
+</td>
+<td width="50%" valign="top">
+<a href="docs/screenshots/categories.png"><img src="docs/screenshots/categories.png" width="100%" alt="Expense categories with their colours, each with buttons to add a subcategory, edit and delete, and tabs for expense and income"></a>
+<p align="center">Expense and income categories</p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/screenshots/recurring.png"><img src="docs/screenshots/recurring.png" width="100%" alt="Cards for monthly recurring rules such as salary, rent and internet, showing amount, account, category, next date and a button to run the rule now"></a>
+<p align="center">Recurring transactions</p>
+</td>
+<td width="50%" valign="top">
+<a href="docs/screenshots/import.png"><img src="docs/screenshots/import.png" width="100%" alt="First step of the CSV import: a drop area for the file, account and file format choices, and a preview button"></a>
+<p align="center">Importing a bank statement</p>
+</td>
+</tr>
+</table>
 
 ## Quick start
 
