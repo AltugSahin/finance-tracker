@@ -141,7 +141,7 @@
 
 .content {
   width: 100%;
-  max-width: 64rem;
+  max-width: 72rem;
   /* Centred, so wide screens do not leave all the spare room on one side */
   margin-inline: auto;
   padding: var(--space-6);
@@ -420,6 +420,16 @@
   padding: var(--space-6) 0;
   text-align: center;
   color: var(--color-muted);
+}
+
+.empty__icon {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  color: var(--color-accent);
 }
 
 .empty > * {
@@ -765,23 +775,126 @@
 
 /* Transactions */
 .filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  container-type: inline-size;
+}
+
+.filters__fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
 }
 
-.filters__clear {
-  align-self: end;
+.filters .field label {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
-.filters__rule {
+.filters .field input,
+.filters .field select {
+  width: 100%;
+  min-width: 0;
+  padding: 0 var(--space-2);
+  font-size: 0.875rem;
+}
+
+.filters__search {
+  position: relative;
+}
+
+.filters__search .field input {
+  padding-left: 2.25rem;
+}
+
+/* The placeholder shows the hint; screen readers still get it as a description */
+.filters__search .field__hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.filters__search > svg {
+  position: absolute;
+  bottom: calc((var(--touch-target) - 18px) / 2);
+  left: var(--space-3);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+@container (min-width: 34rem) {
+  .filters__fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .filters__search {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Wide enough for everything on one line */
+@container (min-width: 56rem) {
+  .filters__fields {
+    grid-template-columns:
+      minmax(0, 2fr) repeat(2, minmax(8.5rem, 1fr))
+      repeat(3, minmax(0, 1fr));
+  }
+
+  .filters__search {
+    grid-column: auto;
+  }
+}
+
+.filters__active {
   display: flex;
-  align-self: end;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  min-height: 2.75rem;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary__group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  color: var(--color-muted);
+}
+
+.summary__group .amount {
+  display: inline;
 }
 
 .table-card {
@@ -851,9 +964,41 @@
   margin-top: var(--space-4);
 }
 
-.pagination > :first-child {
-  margin-right: auto;
-  color: var(--color-muted);
+.transactions tbody tr {
+  transition: background-color var(--motion-micro) var(--ease-enter);
+}
+
+.transactions tbody tr:hover {
+  background-color: color-mix(in srgb, var(--color-accent) 6%, transparent);
+}
+
+.transactions td {
+  font-variant-numeric: tabular-nums;
+}
+
+.transactions th.transactions__number .sort {
+  text-align: right;
+}
+
+/* Wide table: a line only where a new day begins, and its date only once */
+@media (min-width: 64.0625rem) {
+  .transactions td {
+    border-bottom: 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .transactions .transactions__same-day td {
+    border-top-color: transparent;
+  }
+
+  .transactions .transactions__same-day .transactions__date span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* The table needs room; below that each row becomes a small block */

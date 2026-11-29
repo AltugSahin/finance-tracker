@@ -63,7 +63,8 @@ export function toSearchParams(filters: Filters): URLSearchParams {
   return params
 }
 
-export function toApiQuery(filters: Filters): string {
+/** The filters as the API names them; the listing and the summary share them. */
+function criteria(filters: Filters): URLSearchParams {
   const params = new URLSearchParams()
   const names = {
     from: filters.from,
@@ -79,6 +80,13 @@ export function toApiQuery(filters: Filters): string {
       params.set(name, value)
     }
   }
+  return params
+}
+
+export const toSummaryQuery = (filters: Filters) => criteria(filters).toString()
+
+export function toApiQuery(filters: Filters): string {
+  const params = criteria(filters)
   params.set('sort', filters.sort)
   params.set('page', String(filters.page - 1))
   params.set('size', String(PAGE_SIZE))

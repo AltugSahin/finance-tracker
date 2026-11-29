@@ -121,6 +121,7 @@ export const tr = {
       'Bu hesaba bağlı tekrarlayan işlemler olduğu için silinemez. Önce onları sil ya da hesabı arşivle.',
   },
   transactions: {
+    summary: { label: 'Süzülen işlemlerin özeti' },
     intro: 'Tüm gelir ve giderlerini ara, süz, düzenle',
     title: 'İşlemler',
     new: 'Yeni işlem',
@@ -156,7 +157,7 @@ export const tr = {
       unknown: 'Bulunamadı',
       clear: 'Filtreleri temizle',
       fromRule: 'Bu kuraldan gelenler',
-      removeRule: 'Kural filtresini kaldır',
+      remove: '{{filter}} filtresini kaldır',
       invalidRange: 'Başlangıç tarihi bitiş tarihinden sonra olamaz.',
     },
     pagination: {

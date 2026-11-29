@@ -124,6 +124,7 @@ export const en: typeof tr = {
       'This account has recurring rules, so it cannot be deleted. Delete them first, or archive the account.',
   },
   transactions: {
+    summary: { label: 'Summary of the filtered transactions' },
     intro: 'Search, filter and edit all your income and expenses',
     title: 'Transactions',
     new: 'New transaction',
@@ -159,7 +160,7 @@ export const en: typeof tr = {
       unknown: 'Not found',
       clear: 'Clear filters',
       fromRule: 'Created by this rule',
-      removeRule: 'Remove the rule filter',
+      remove: 'Remove the filter {{filter}}',
       invalidRange: 'The from date cannot be after the to date.',
     },
     pagination: {

@@ -80,7 +80,9 @@ export function TransactionTable(props: TransactionTableProps) {
         </thead>
         <tbody role="rowgroup">
           <AnimatePresence key={listKey} initial={false} custom={change}>
-            {items.map((item) => {
+            {items.map((item, index) => {
+              // Sorted by date, rows of one day form a block: the date is shown once
+              const sameDay = sort.startsWith('date') && items[index - 1]?.date === item.date
               const account = accounts.find((candidate) => candidate.id === item.accountId)
               const category = categories.find((candidate) => candidate.id === item.categoryId)
               const name = item.description || t('transactions.noDescription')
@@ -88,6 +90,7 @@ export function TransactionTable(props: TransactionTableProps) {
                 <m.tr
                   key={item.id}
                   role="row"
+                  className={sameDay ? 'transactions__same-day' : undefined}
                   custom={change}
                   variants={{
                     shown: { opacity: 1, y: 0, scale: 1 },
@@ -100,7 +103,7 @@ export function TransactionTable(props: TransactionTableProps) {
                   transition={{ duration: motionTokens.panel, ease: motionTokens.enter }}
                 >
                   <td role="cell" className="transactions__date">
-                    {formatDate(item.date, currentLanguage())}
+                    <span>{formatDate(item.date, currentLanguage())}</span>
                   </td>
                   <td role="cell" className="transactions__description">
                     {name}

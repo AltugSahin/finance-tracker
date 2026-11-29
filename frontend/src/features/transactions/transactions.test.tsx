@@ -45,11 +45,17 @@ const page = (items: Transaction[], extra: Partial<TransactionPage> = {}): Trans
   ...extra,
 })
 
+const totals = [
+  { currency: 'TRY', income: '0.00', expense: '1234.50', net: '-1234.50' },
+  { currency: 'USD', income: '500.00', expense: '0.00', net: '500.00' },
+]
+
 function open(path = '/transactions', replies: Replies = {}) {
   return renderSignedIn(path, {
     'GET /accounts': [200, accounts],
     'GET /categories': [200, categories],
     'GET /transactions': [200, page([groceries, salary])],
+    'GET /reports/summary': [200, totals],
     ...replies,
   })
 }
@@ -120,6 +126,78 @@ describe('transaction list', () => {
   })
 })
 
+describe('summary above the table', () => {
+  const summary = () => screen.findByRole('group', { name: 'Süzülen işlemlerin özeti' })
+  const text = (element: HTMLElement) => element.textContent!.replace(/\s/g, ' ')
+
+  it('counts the matches and keeps each currency apart', async () => {
+    open()
+
+    await waitFor(async () =>
+      expect(text(await summary())).toBe(
+        '2 işlemTRYGelir ₺0,00Gider −₺1.234,50USDGelir +$500,00Gider $0,00',
+      ),
+    )
+  })
+
+  it('asks for the same filters as the list, and leaves empty currencies out', async () => {
+    const query = 'type=EXPENSE&q=al&recurringRuleId=100'
+    const { api } = open('/transactions?q=al&type=EXPENSE&rule=100&sort=amount%2Casc', {
+      [`GET /reports/summary?${query}`]: [
+        200,
+        [totals[0], { currency: 'USD', income: '0.00', expense: '0.00', net: '0.00' }],
+      ],
+    })
+
+    await waitFor(async () => expect(text(await summary())).toContain('Gider −₺1.234,50'))
+    expect(text(await summary())).not.toContain('USD')
+    expect(api.sent('GET', `/reports/summary?${query}`)).toHaveLength(1)
+  })
+
+  it('does not hide the list when the totals cannot be loaded', async () => {
+    open('/transactions', { 'GET /reports/summary': [400] })
+
+    expect(await row('Haftalık alışveriş')).toBeInTheDocument()
+    expect(text(await summary())).toBe('2 işlem')
+  })
+})
+
+describe('filter badges', () => {
+  it('names every filter in use and removes one at a time', async () => {
+    const { router } = open('/transactions?account=1&category=10&from=2026-01-01')
+    await table()
+
+    await click('Hesap: Cüzdan filtresini kaldır')
+
+    expect(router.state.location.search).toBe('?from=2026-01-01&category=10')
+    expect(
+      screen.getByRole('button', { name: 'Kategori: Market filtresini kaldır' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Başlangıç tarihi: 1 Oca 2026 filtresini kaldır' }),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('day blocks', () => {
+  const second = { ...groceries, id: 102, description: 'İkinci', date: groceries.date }
+  const sameDay = () =>
+    [...document.querySelectorAll('tbody tr')].map((line) =>
+      line.classList.contains('transactions__same-day'),
+    )
+
+  it('marks rows of the same day when sorted by date only', async () => {
+    const { router } = open('/transactions', {
+      'GET /transactions': [200, page([groceries, second, salary])],
+    })
+    await table()
+    expect(sameDay()).toEqual([false, true, false])
+
+    await act(() => router.navigate('/transactions?sort=amount%2Casc'))
+    await waitFor(() => expect(sameDay()).toEqual([false, false, false]))
+  })
+})
+
 describe('recurring rule filter', () => {
   const filtered = '/transactions?recurringRuleId=100&sort=date%2Cdesc&page=0&size=20'
 
@@ -132,7 +210,7 @@ describe('recurring rule filter', () => {
     expect(screen.getByText('Bu kuraldan gelenler')).toBeInTheDocument()
     expect(api.sent('GET', filtered)).toHaveLength(1)
 
-    await click('Kural filtresini kaldır')
+    await click('Bu kuraldan gelenler filtresini kaldır')
 
     expect(await row('Açıklama yok')).toBeInTheDocument()
     expect(router.state.location.search).toBe('')

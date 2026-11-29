@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus } from 'lucide-react'
+import { Plus, ReceiptText, SearchX } from 'lucide-react'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
@@ -19,10 +19,12 @@ import {
   readFilters,
   toApiQuery,
   toSearchParams,
+  toSummaryQuery,
   type Filters,
 } from './filters'
 import { TransactionFilters } from './TransactionFilters'
 import { TransactionForm } from './TransactionForm'
+import { TransactionSummary } from './TransactionSummary'
 import { TransactionTable } from './TransactionTable'
 import { listTransactions, transactionKeys, type Transaction } from './transactionsApi'
 
@@ -124,49 +126,52 @@ export function TransactionsPage() {
           {data.totalItems === 0 ? (
             <div className="card card--static">
               <EmptyState
+                icon={isFiltered(filters) ? SearchX : ReceiptText}
                 title={t(isFiltered(filters) ? 'transactions.noMatch' : 'transactions.empty')}
               >
                 {t(isFiltered(filters) ? 'transactions.noMatchHint' : 'transactions.emptyHint')}
               </EmptyState>
             </div>
           ) : (
-            <div className="card card--static table-card" aria-busy={list.isPlaceholderData}>
-              <TransactionTable
-                items={data.items}
-                listKey={data.query}
-                accounts={accounts.data}
-                categories={categories.data}
-                sort={filters.sort}
-                added={change.added}
-                deleted={change.deleted}
-                onSort={(sort) => update({ sort })}
-                onEdit={(transaction) => dialog.show({ kind: 'edit', transaction })}
-                onDelete={(transaction) => dialog.show({ kind: 'delete', transaction })}
-              />
-              <nav className="pagination" aria-label={t('transactions.pagination.label')}>
-                <span>{t('transactions.pagination.total', { count: data.totalItems })}</span>
-                <Button
-                  variant="secondary"
-                  disabled={filters.page <= 1}
-                  onClick={() => update({ page: filters.page - 1 })}
-                >
-                  {t('transactions.pagination.previous')}
-                </Button>
-                <span>
-                  {t('transactions.pagination.status', {
-                    page: data.page + 1,
-                    pages: data.totalPages,
-                  })}
-                </span>
-                <Button
-                  variant="secondary"
-                  disabled={filters.page >= data.totalPages}
-                  onClick={() => update({ page: filters.page + 1 })}
-                >
-                  {t('transactions.pagination.next')}
-                </Button>
-              </nav>
-            </div>
+            <>
+              <TransactionSummary count={data.totalItems} query={toSummaryQuery(filters)} />
+              <div className="card card--static table-card" aria-busy={list.isPlaceholderData}>
+                <TransactionTable
+                  items={data.items}
+                  listKey={data.query}
+                  accounts={accounts.data}
+                  categories={categories.data}
+                  sort={filters.sort}
+                  added={change.added}
+                  deleted={change.deleted}
+                  onSort={(sort) => update({ sort })}
+                  onEdit={(transaction) => dialog.show({ kind: 'edit', transaction })}
+                  onDelete={(transaction) => dialog.show({ kind: 'delete', transaction })}
+                />
+                <nav className="pagination" aria-label={t('transactions.pagination.label')}>
+                  <Button
+                    variant="secondary"
+                    disabled={filters.page <= 1}
+                    onClick={() => update({ page: filters.page - 1 })}
+                  >
+                    {t('transactions.pagination.previous')}
+                  </Button>
+                  <span>
+                    {t('transactions.pagination.status', {
+                      page: data.page + 1,
+                      pages: data.totalPages,
+                    })}
+                  </span>
+                  <Button
+                    variant="secondary"
+                    disabled={filters.page >= data.totalPages}
+                    onClick={() => update({ page: filters.page + 1 })}
+                  >
+                    {t('transactions.pagination.next')}
+                  </Button>
+                </nav>
+              </div>
+            </>
           )}
         </>
       )}
