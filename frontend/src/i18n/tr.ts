@@ -10,6 +10,8 @@ export const tr = {
     loading: 'Yükleniyor',
   },
   menu: {
+    open: 'Menüyü aç',
+    close: 'Menüyü kapat',
     label: 'Ana menü',
     overview: 'Genel bakış',
     accounts: 'Hesaplar',
@@ -60,6 +62,7 @@ export const tr = {
     addFirst: 'İlk hesabını ekle',
   },
   overview: {
+    description: 'Bakiyen ve bu ayki gelir giderin tek bakışta',
     currency: 'Para birimi',
     kpi: {
       balance: 'Toplam bakiye',
@@ -77,6 +80,7 @@ export const tr = {
     allTransactions: 'Tüm işlemler',
   },
   accounts: {
+    description: 'Nakit, banka ve kart hesaplarının bakiyelerini takip et',
     title: 'Hesaplar',
     new: 'Yeni hesap',
     editTitle: 'Hesabı düzenle',
@@ -117,6 +121,8 @@ export const tr = {
       'Bu hesaba bağlı tekrarlayan işlemler olduğu için silinemez. Önce onları sil ya da hesabı arşivle.',
   },
   transactions: {
+    summary: { label: 'Süzülen işlemlerin özeti' },
+    intro: 'Tüm gelir ve giderlerini ara, süz, düzenle',
     title: 'İşlemler',
     new: 'Yeni işlem',
     editTitle: 'İşlemi düzenle',
@@ -151,7 +157,7 @@ export const tr = {
       unknown: 'Bulunamadı',
       clear: 'Filtreleri temizle',
       fromRule: 'Bu kuraldan gelenler',
-      removeRule: 'Kural filtresini kaldır',
+      remove: '{{filter}} filtresini kaldır',
       invalidRange: 'Başlangıç tarihi bitiş tarihinden sonra olamaz.',
     },
     pagination: {
@@ -259,6 +265,7 @@ export const tr = {
       again: 'Başka dosya yükle',
     },
     history: {
+      emptyHint: 'İçe aktardığın dosyalar burada listelenir; istersen geri alabilirsin.',
       title: 'Geçmiş içe aktarmalar',
       empty: 'Henüz içe aktarma yok.',
       counts: '{{imported}} eklendi, {{skipped}} atlandı',
@@ -303,7 +310,7 @@ export const tr = {
     created_other: '{{count}} işlem oluşturuldu.',
     nothingDue: 'Vadesi gelen işlem yok.',
     viewCreated: 'İşlemlerde gör',
-    viewOf: '{{name}}: oluşturulan işlemleri gör',
+    viewOf: '{{name}}: işlemlerde gör',
     actionOf: '{{name}}: {{action}}',
     form: {
       frequency: 'Sıklık',
@@ -325,6 +332,7 @@ export const tr = {
     deleteConfirm: '"{{name}}" kuralı silinecek. Daha önce oluşturduğu işlemler silinmez.',
   },
   categories: {
+    description: 'Gelir ve giderlerini grupladığın başlıkları yönet',
     title: 'Kategoriler',
     new: 'Yeni kategori',
     editTitle: 'Kategoriyi düzenle',

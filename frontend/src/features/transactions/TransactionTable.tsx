@@ -1,8 +1,9 @@
 import { AnimatePresence, domAnimation, LazyMotion, useReducedMotion } from 'motion/react'
 import * as m from 'motion/react-m'
 import { useTranslation } from 'react-i18next'
+import { Pencil, Trash2 } from 'lucide-react'
 import { Amount } from '../../components/ui/Amount'
-import { Button } from '../../components/ui/Button'
+import { IconButton } from '../../components/ui/IconButton'
 import { currentLanguage } from '../../i18n'
 import { formatDate } from '../../lib/dates'
 import { enterFrom, leaveTo, motionTokens, type RowChange } from '../../lib/listMotion'
@@ -79,7 +80,9 @@ export function TransactionTable(props: TransactionTableProps) {
         </thead>
         <tbody role="rowgroup">
           <AnimatePresence key={listKey} initial={false} custom={change}>
-            {items.map((item) => {
+            {items.map((item, index) => {
+              // Sorted by date, rows of one day form a block: the date is shown once
+              const sameDay = sort.startsWith('date') && items[index - 1]?.date === item.date
               const account = accounts.find((candidate) => candidate.id === item.accountId)
               const category = categories.find((candidate) => candidate.id === item.categoryId)
               const name = item.description || t('transactions.noDescription')
@@ -87,6 +90,7 @@ export function TransactionTable(props: TransactionTableProps) {
                 <m.tr
                   key={item.id}
                   role="row"
+                  className={sameDay ? 'transactions__same-day' : undefined}
                   custom={change}
                   variants={{
                     shown: { opacity: 1, y: 0, scale: 1 },
@@ -99,7 +103,7 @@ export function TransactionTable(props: TransactionTableProps) {
                   transition={{ duration: motionTokens.panel, ease: motionTokens.enter }}
                 >
                   <td role="cell" className="transactions__date">
-                    {formatDate(item.date, currentLanguage())}
+                    <span>{formatDate(item.date, currentLanguage())}</span>
                   </td>
                   <td role="cell" className="transactions__description">
                     {name}
@@ -128,20 +132,19 @@ export function TransactionTable(props: TransactionTableProps) {
                   </td>
                   <td role="cell" className="transactions__actions">
                     <div className="actions actions--end">
-                      <Button
-                        variant="secondary"
-                        aria-label={t('transactions.editOf', { name })}
+                      <IconButton
+                        icon={Pencil}
+                        label={t('transactions.editOf', { name })}
+                        tooltip={t('common.edit')}
                         onClick={() => props.onEdit(item)}
-                      >
-                        {t('common.edit')}
-                      </Button>
-                      <Button
-                        variant="danger"
-                        aria-label={t('transactions.deleteOf', { name })}
+                      />
+                      <IconButton
+                        icon={Trash2}
+                        danger
+                        label={t('transactions.deleteOf', { name })}
+                        tooltip={t('common.delete')}
                         onClick={() => props.onDelete(item)}
-                      >
-                        {t('common.delete')}
-                      </Button>
+                      />
                     </div>
                   </td>
                 </m.tr>

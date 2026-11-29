@@ -11,12 +11,18 @@
   --color-on-accent: #ffffff;
   --color-income: #0f7b55;
   --color-expense: #c73a2a;
+  --shadow-card: 0 1px 2px rgb(18 21 28 / 6%);
   --shadow-raised: 0 8px 24px rgb(18 21 28 / 12%);
 
   --font-body: 'Inter Variable', system-ui, sans-serif;
   --font-display: 'Space Grotesk Variable', 'Inter Variable', system-ui, sans-serif;
 
   --radius-card: 16px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
   --radius-control: 10px;
   --space-card: 20px;
   --touch-target: 44px;
@@ -46,6 +52,7 @@
     --color-on-accent: #0d1015;
     --color-income: #3dd39b;
     --color-expense: #ff7a68;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 35%);
     --shadow-raised: 0 8px 24px rgb(0 0 0 / 45%);
   }
 }
@@ -62,6 +69,7 @@
   --color-on-accent: #0d1015;
   --color-income: #3dd39b;
   --color-expense: #ff7a68;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 35%);
   --shadow-raised: 0 8px 24px rgb(0 0 0 / 45%);
 }
 

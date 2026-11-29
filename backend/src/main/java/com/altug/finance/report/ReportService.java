@@ -6,6 +6,7 @@ import com.altug.finance.category.Category;
 import com.altug.finance.category.CategoryRepository;
 import com.altug.finance.common.error.BadRequestException;
 import com.altug.finance.common.money.Money;
+import com.altug.finance.transaction.TransactionFilter;
 import com.altug.finance.transaction.TransactionType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -37,15 +38,37 @@ public class ReportService {
     private final AccountRepository accounts;
     private final CategoryRepository categories;
 
-    ReportService(ReportRepository reports, AccountRepository accounts, CategoryRepository categories) {
+    private final SummaryQuery summaries;
+
+    ReportService(
+            ReportRepository reports,
+            SummaryQuery summaries,
+            AccountRepository accounts,
+            CategoryRepository categories) {
         this.reports = reports;
+        this.summaries = summaries;
         this.accounts = accounts;
         this.categories = categories;
     }
 
-    public List<SummaryReport> summary(Long userId, LocalDate from, LocalDate to, ReportFilter filter) {
-        Map<Long, Category> owned = categoriesOf(userId);
-        return rowsByCurrency(userId, Period.of(from, to), filter, owned).entrySet().stream()
+    /** Takes every criterion of the transaction listing, plus a currency. */
+    public List<SummaryReport> summary(
+            Long userId,
+            LocalDate from,
+            LocalDate to,
+            TransactionType type,
+            String q,
+            Long recurringRuleId,
+            ReportFilter filter) {
+        Period period = Period.of(from, to);
+        Map<Long, String> currencyByAccount = currencyByAccount(userId, filter);
+        SortedMap<String, List<AggregateRow>> groups = emptyGroups(currencyByAccount);
+        TransactionFilter criteria = new TransactionFilter(
+                period.from(), period.to(), filter.accountId(), filter.categoryId(), type, q, recurringRuleId);
+        summaries.totals(userId, criteria).stream()
+                .filter(row -> currencyByAccount.containsKey(row.accountId()))
+                .forEach(row -> groups.get(currencyByAccount.get(row.accountId())).add(row));
+        return groups.entrySet().stream()
                 .map(group -> {
                     BigDecimal income = sum(group.getValue(), TransactionType.INCOME);
                     BigDecimal expense = sum(group.getValue(), TransactionType.EXPENSE);
@@ -92,19 +115,28 @@ public class ReportService {
 
     private SortedMap<String, List<AggregateRow>> rowsByCurrency(
             Long userId, Period period, ReportFilter filter, Map<Long, Category> owned) {
-        String currency = normalizedCurrency(filter.currency());
-        Map<Long, String> currencyByAccount = accounts.findByUserIdOrderByName(userId).stream()
-                .filter(account -> filter.accountId() == null || account.getId().equals(filter.accountId()))
-                .filter(account -> currency == null || account.getCurrency().equals(currency))
-                .collect(Collectors.toMap(Account::getId, Account::getCurrency));
-
-        SortedMap<String, List<AggregateRow>> groups = new TreeMap<>();
-        currencyByAccount.values().forEach(code -> groups.put(code, new ArrayList<>()));
+        Map<Long, String> currencyByAccount = currencyByAccount(userId, filter);
+        SortedMap<String, List<AggregateRow>> groups = emptyGroups(currencyByAccount);
         if (!currencyByAccount.isEmpty()) {
             reports.aggregate(userId, currencyByAccount.keySet(), period.from(), period.to()).stream()
                     .filter(row -> matchesCategory(row, filter.categoryId(), owned))
                     .forEach(row -> groups.get(currencyByAccount.get(row.accountId())).add(row));
         }
+        return groups;
+    }
+
+    /** The accounts a report covers, with their currencies. */
+    private Map<Long, String> currencyByAccount(Long userId, ReportFilter filter) {
+        String currency = normalizedCurrency(filter.currency());
+        return accounts.findByUserIdOrderByName(userId).stream()
+                .filter(account -> filter.accountId() == null || account.getId().equals(filter.accountId()))
+                .filter(account -> currency == null || account.getCurrency().equals(currency))
+                .collect(Collectors.toMap(Account::getId, Account::getCurrency));
+    }
+
+    private static SortedMap<String, List<AggregateRow>> emptyGroups(Map<Long, String> currencyByAccount) {
+        SortedMap<String, List<AggregateRow>> groups = new TreeMap<>();
+        currencyByAccount.values().forEach(code -> groups.put(code, new ArrayList<>()));
         return groups;
     }
 

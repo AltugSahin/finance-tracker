@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Plus, Wallet } from 'lucide-react'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { CardSkeletons } from '../../components/ui/CardSkeletons'
 import { Dialog } from '../../components/ui/Dialog'
@@ -53,10 +55,16 @@ export function AccountsPage() {
 
   return (
     <>
-      <div className="page-header">
-        <h1>{t('accounts.title')}</h1>
-        <Button onClick={() => dialog.show({ kind: 'create' })}>{t('accounts.new')}</Button>
-      </div>
+      <PageHeader
+        title={t('accounts.title')}
+        description={t('accounts.description')}
+        action={
+          <Button onClick={() => dialog.show({ kind: 'create' })}>
+            <Plus size={18} aria-hidden="true" />
+            {t('accounts.new')}
+          </Button>
+        }
+      />
 
       {accounts.isPending && <CardSkeletons />}
       {accounts.isError && (
@@ -64,7 +72,9 @@ export function AccountsPage() {
       )}
       {accounts.data?.length === 0 && (
         <div className="card card--static">
-          <EmptyState title={t('home.noAccounts')}>{t('accounts.emptyHint')}</EmptyState>
+          <EmptyState icon={Wallet} title={t('home.noAccounts')}>
+            {t('accounts.emptyHint')}
+          </EmptyState>
         </div>
       )}
       {open.length > 0 && cards(open)}

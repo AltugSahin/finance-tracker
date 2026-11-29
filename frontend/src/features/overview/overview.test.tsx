@@ -118,6 +118,8 @@ describe('overview', () => {
     expect(text(await kpi('Bu ay gider'))).toContain('−₺250,50')
     expect(text(await kpi('Bu ay net'))).toContain('+₺749,50')
     expect(screen.getByRole('tab', { name: 'TRY' })).toHaveAttribute('aria-selected', 'true')
+    // A decorative picture on each figure
+    expect(document.querySelectorAll('.kpi__icon svg[aria-hidden="true"]')).toHaveLength(4)
     expect(document.body.textContent).not.toContain('$')
   })
 

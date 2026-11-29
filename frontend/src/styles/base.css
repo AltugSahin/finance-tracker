@@ -15,25 +15,30 @@ body {
 h1,
 h2,
 h3 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
   font-family: var(--font-display);
   line-height: 1.2;
 }
 
 h1 {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
 }
 
 h2 {
-  font-size: 1.25rem;
+  font-size: 1.125rem;
 }
 
 p {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-3);
 }
 
 a {
   color: var(--color-accent);
+}
+
+/* The ring is for keyboard users; clicking never draws one */
+:focus:not(:focus-visible) {
+  outline: none;
 }
 
 :focus-visible {

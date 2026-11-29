@@ -1,6 +1,8 @@
+import { FileClock, Undo2 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/Button'
+import { EmptyState } from '../../components/ui/EmptyState'
 import { ErrorState } from '../../components/ui/ErrorState'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { currentLanguage } from '../../i18n'
@@ -23,7 +25,11 @@ export function History(props: { accounts: Account[]; onUndo: (batch: Batch) => 
     <section className="card card--static history" aria-labelledby="history-title">
       <h2 id="history-title">{t('statements.history.title')}</h2>
       {batches.isPending && <Skeleton />}
-      {batches.data?.length === 0 && <p className="muted">{t('statements.history.empty')}</p>}
+      {batches.data?.length === 0 && (
+        <EmptyState icon={FileClock} title={t('statements.history.empty')}>
+          {t('statements.history.emptyHint')}
+        </EmptyState>
+      )}
       {batches.data && batches.data.length > 0 && (
         <ul>
           {batches.data.map((batch) => (
@@ -44,6 +50,7 @@ export function History(props: { accounts: Account[]; onUndo: (batch: Batch) => 
                 aria-label={t('statements.history.undoOf', { name: batch.fileName })}
                 onClick={() => props.onUndo(batch)}
               >
+                <Undo2 size={18} aria-hidden="true" />
                 {t('statements.history.undo')}
               </Button>
             </li>

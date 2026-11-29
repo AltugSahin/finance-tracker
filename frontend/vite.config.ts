@@ -13,6 +13,6 @@ export default defineConfig({
     // A cold first test transforms a charting library; leave room beyond the 5 s element wait
     testTimeout: 15000,
     // Stylesheets are empty in tests, except the ones that tests check
-    css: { include: /(tokens|components)\.css/ },
+    css: { include: /(tokens|components|base)\.css/ },
   },
 })

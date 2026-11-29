@@ -1,6 +1,8 @@
+import { Undo2, Upload as UploadIcon, Wallet } from 'lucide-react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { Link } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { Dialog } from '../../components/ui/Dialog'
@@ -71,7 +73,7 @@ export function ImportPage() {
     if (!hasOpenAccount) {
       return (
         <div className="card card--static">
-          <EmptyState title={t('statements.needAccount')}>
+          <EmptyState icon={Wallet} title={t('statements.needAccount')}>
             <Link to="/accounts" viewTransition>
               {t('transactions.goToAccounts')}
             </Link>
@@ -144,6 +146,7 @@ export function ImportPage() {
                 undoDialog.show({ batchId: result.batchId!, fileName: upload.file.name })
               }
             >
+              <Undo2 size={18} aria-hidden="true" />
               {t('statements.history.undo')}
             </Button>
           )}
@@ -154,6 +157,7 @@ export function ImportPage() {
               setWizard({ step: 'upload' })
             }}
           >
+            <UploadIcon size={18} aria-hidden="true" />
             {t('statements.result.again')}
           </Button>
         </div>
@@ -163,10 +167,7 @@ export function ImportPage() {
 
   return (
     <>
-      <div className="page-header">
-        <h1>{t('statements.title')}</h1>
-      </div>
-      <p className="muted">{t('statements.intro')}</p>
+      <PageHeader title={t('statements.title')} description={t('statements.intro')} />
       <StepIndicator current={step} />
       {/* Remounted per step, which replays the entrance */}
       <div key={step} className="wizard-panel">

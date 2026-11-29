@@ -13,6 +13,8 @@ export const en: typeof tr = {
     loading: 'Loading',
   },
   menu: {
+    open: 'Open menu',
+    close: 'Close menu',
     label: 'Main menu',
     overview: 'Overview',
     accounts: 'Accounts',
@@ -63,6 +65,7 @@ export const en: typeof tr = {
     addFirst: 'Add your first account',
   },
   overview: {
+    description: 'Your balance and this month’s income and expenses at a glance',
     currency: 'Currency',
     kpi: {
       balance: 'Total balance',
@@ -80,6 +83,7 @@ export const en: typeof tr = {
     allTransactions: 'All transactions',
   },
   accounts: {
+    description: 'Follow the balances of your cash, bank and card accounts',
     title: 'Accounts',
     new: 'New account',
     editTitle: 'Edit account',
@@ -120,6 +124,8 @@ export const en: typeof tr = {
       'This account has recurring rules, so it cannot be deleted. Delete them first, or archive the account.',
   },
   transactions: {
+    summary: { label: 'Summary of the filtered transactions' },
+    intro: 'Search, filter and edit all your income and expenses',
     title: 'Transactions',
     new: 'New transaction',
     editTitle: 'Edit transaction',
@@ -154,7 +160,7 @@ export const en: typeof tr = {
       unknown: 'Not found',
       clear: 'Clear filters',
       fromRule: 'Created by this rule',
-      removeRule: 'Remove the rule filter',
+      remove: 'Remove the filter {{filter}}',
       invalidRange: 'The from date cannot be after the to date.',
     },
     pagination: {
@@ -262,6 +268,7 @@ export const en: typeof tr = {
       again: 'Upload another file',
     },
     history: {
+      emptyHint: 'The files you import are listed here, and you can undo them.',
       title: 'Past imports',
       empty: 'No imports yet.',
       counts: '{{imported}} added, {{skipped}} skipped',
@@ -307,7 +314,7 @@ export const en: typeof tr = {
     created_other: '{{count}} transactions created.',
     nothingDue: 'Nothing is due.',
     viewCreated: 'See in transactions',
-    viewOf: '{{name}}: see the created transactions',
+    viewOf: '{{name}}: see in transactions',
     actionOf: '{{name}}: {{action}}',
     form: {
       frequency: 'Frequency',
@@ -330,6 +337,7 @@ export const en: typeof tr = {
     deleteConfirm: 'The rule "{{name}}" will be deleted. Transactions it already created are kept.',
   },
   categories: {
+    description: 'Manage the groups for your income and expenses',
     title: 'Categories',
     new: 'New category',
     editTitle: 'Edit category',

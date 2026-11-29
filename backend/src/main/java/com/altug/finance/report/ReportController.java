@@ -2,6 +2,7 @@ package com.altug.finance.report;
 
 import com.altug.finance.auth.CurrentUserId;
 import com.altug.finance.transaction.TransactionType;
+import io.swagger.v3.oas.annotations.Parameter;
 import java.time.LocalDate;
 import java.util.List;
 import org.springdoc.core.annotations.ParameterObject;
@@ -27,8 +28,13 @@ public class ReportController {
             @CurrentUserId Long userId,
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = ISO.DATE) LocalDate to,
+            @RequestParam(required = false) TransactionType type,
+            @Parameter(description = "Searches description and note, like the transaction listing.")
+            @RequestParam(required = false) String q,
+            @Parameter(description = "Only transactions created by this recurring rule.")
+            @RequestParam(required = false) Long recurringRuleId,
             @ParameterObject ReportFilter filter) {
-        return reportService.summary(userId, from, to, filter);
+        return reportService.summary(userId, from, to, type, q, recurringRuleId, filter);
     }
 
     @GetMapping("/monthly")

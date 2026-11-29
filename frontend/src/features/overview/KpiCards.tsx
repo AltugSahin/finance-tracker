@@ -1,3 +1,4 @@
+import { Scale, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Amount } from '../../components/ui/Amount'
 import type { AmountKind } from '../../lib/formatAmount'
@@ -9,15 +10,23 @@ export interface Kpi {
   kind: AmountKind
 }
 
+const icons = { balance: Wallet, income: TrendingUp, expense: TrendingDown, net: Scale }
+
 function KpiCard({ kpi, currency, animate }: { kpi: Kpi; currency: string; animate: boolean }) {
   const { t } = useTranslation()
   const shown = useCountUp(kpi.value, animate)
   const label = t(`overview.kpi.${kpi.id}`)
   const counting = shown !== kpi.value
+  const Icon = icons[kpi.id]
 
   return (
     <li className="card kpi" aria-label={label}>
-      <span className="kpi__label">{label}</span>
+      <span className="kpi__label">
+        {label}
+        <span className={`kpi__icon kpi__icon--${kpi.id}`}>
+          <Icon size={18} aria-hidden="true" />
+        </span>
+      </span>
       <div className="kpi__value" aria-hidden={counting || undefined}>
         <Amount value={shown} currency={currency} kind={kpi.kind} />
       </div>
