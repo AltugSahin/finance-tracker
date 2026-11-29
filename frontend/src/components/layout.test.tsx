@@ -42,6 +42,44 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+// jsdom lays nothing out, so these check the rules that keep the menu in place while scrolling
+describe('menu while a long page scrolls', () => {
+  const computed = (selector: string) => getComputedStyle(document.querySelector(selector)!)
+
+  it('stays on screen on the desktop, as tall as the window', async () => {
+    await openAt('desktop')
+
+    expect(computed('.sidebar').position).toBe('sticky')
+    expect(computed('.sidebar').top).toBe('0px')
+    // 100vh, resolved against the window
+    expect(computed('.sidebar').height).toBe(`${window.innerHeight}px`)
+    expect(computed('.sidebar').alignSelf).toBe('start')
+    // A scrolling or clipping ancestor would silently stop the menu from sticking
+    for (const ancestor of ['.shell', 'body', 'html']) {
+      expect(computed(ancestor).overflow).not.toMatch(/hidden|auto|scroll|clip/)
+    }
+  })
+
+  it('keeps the user block at the bottom and scrolls the pages when there is no room', async () => {
+    await openAt('desktop')
+
+    expect(computed('.sidebar').overflowY).toBe('auto')
+    expect(computed('.sidebar__panel').minHeight).toBe('0px')
+    expect(computed('.menu').overflowY).toBe('auto')
+    expect(computed('.sidebar__footer').flexShrink).toBe('0')
+    expect(computed('.sidebar__footer').marginTop).toBe('auto')
+  })
+
+  it('leaves the drop-down menu of narrow screens as it was', async () => {
+    await openAt('narrow')
+
+    expect(computed('.sidebar').position).toBe('static')
+    expect(computed('.sidebar').height).toBe('auto')
+    expect(computed('.sidebar').overflowY).toBe('visible')
+    expect(computed('.menu').overflowY).toBe('visible')
+  })
+})
+
 describe('menu buttons by screen width', () => {
   it('has no open or close button on the desktop, where the menu is always shown', async () => {
     await openAt('desktop')

@@ -5,7 +5,14 @@
   min-height: 100vh;
 }
 
+/* Stays on screen while the page scrolls; scrolls by itself only on very low windows */
 .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -29,6 +36,7 @@
 .sidebar__panel {
   display: flex;
   flex: 1;
+  min-height: 0;
   flex-direction: column;
   gap: var(--space-4);
 }
@@ -82,6 +90,7 @@
 
 .sidebar__footer {
   display: flex;
+  flex-shrink: 0;
   flex-direction: column;
   gap: var(--space-3);
   margin-top: auto;
@@ -109,10 +118,20 @@
   line-height: 1;
 }
 
+/* The pages give way first, so the user block and choices stay at the bottom */
 .menu {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  min-height: 6rem;
+  /* Room for focus rings, which a scrolling box would otherwise cut off */
+  margin: calc(-1 * var(--space-1));
+  padding: var(--space-1);
+  overflow-y: auto;
+}
+
+.menu a {
+  flex-shrink: 0;
 }
 
 .menu a {
@@ -157,6 +176,9 @@
   }
 
   .sidebar {
+    position: static;
+    height: auto;
+    overflow-y: visible;
     border-right: 0;
     border-bottom: 1px solid var(--color-line);
   }
@@ -172,6 +194,11 @@
   .sidebar__panel--open {
     display: flex;
     animation: page-enter var(--motion-panel) var(--ease-enter) both;
+  }
+
+  .menu {
+    min-height: auto;
+    overflow-y: visible;
   }
 
   .sidebar__footer {
