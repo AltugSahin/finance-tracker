@@ -54,26 +54,26 @@ class TransactionSpecificationsTests {
         bank = newAccount(user, "Bank");
         food = categories.save(new Category(user, "Food", CategoryType.EXPENSE, null, null)).getId();
 
-        save(user, wallet, food, TransactionType.EXPENSE, JAN_01, "MİGROS alışverişi", null);
+        save(user, wallet, food, TransactionType.EXPENSE, JAN_01, "MİLPERA alışverişi", null);
         save(user, bank, null, TransactionType.INCOME, JAN_31, "Maaş", "OCAK ödemesi");
         save(user, bank, food, TransactionType.EXPENSE, FEB_01, "IŞIK Restaurant", "50% indirim");
 
         Long other = newUser("other@example.com");
-        save(other, newAccount(other, "Wallet"), null, TransactionType.EXPENSE, JAN_01, "Migros", null);
+        save(other, newAccount(other, "Wallet"), null, TransactionType.EXPENSE, JAN_01, "Milpera", null);
     }
 
     @Test
     void withoutCriteriaReturnsOnlyTheUsersTransactions() {
         assertThat(find(null, null, null, null, null, null))
-                .containsExactlyInAnyOrder("MİGROS alışverişi", "Maaş", "IŞIK Restaurant");
+                .containsExactlyInAnyOrder("MİLPERA alışverişi", "Maaş", "IŞIK Restaurant");
     }
 
     @Test
     void dateBoundsAreInclusive() {
         assertThat(find(JAN_01, JAN_31, null, null, null, null))
-                .containsExactlyInAnyOrder("MİGROS alışverişi", "Maaş");
+                .containsExactlyInAnyOrder("MİLPERA alışverişi", "Maaş");
         assertThat(find(FEB_01, null, null, null, null, null)).containsExactly("IŞIK Restaurant");
-        assertThat(find(null, JAN_01, null, null, null, null)).containsExactly("MİGROS alışverişi");
+        assertThat(find(null, JAN_01, null, null, null, null)).containsExactly("MİLPERA alışverişi");
     }
 
     @Test
@@ -82,7 +82,7 @@ class TransactionSpecificationsTests {
                 .containsExactlyInAnyOrder("Maaş", "IŞIK Restaurant");
         assertThat(find(null, null, bank, food, null, null)).containsExactly("IŞIK Restaurant");
         assertThat(find(null, null, null, food, TransactionType.EXPENSE, null))
-                .containsExactlyInAnyOrder("MİGROS alışverişi", "IŞIK Restaurant");
+                .containsExactlyInAnyOrder("MİLPERA alışverişi", "IŞIK Restaurant");
         assertThat(find(null, null, null, null, TransactionType.INCOME, null)).containsExactly("Maaş");
         assertThat(find(JAN_01, JAN_31, bank, food, null, null)).isEmpty();
     }
@@ -95,12 +95,12 @@ class TransactionSpecificationsTests {
         save(user, wallet, snacks, TransactionType.EXPENSE, JAN_31, "Chips", null);
 
         assertThat(find(null, null, null, food, null, null))
-                .containsExactlyInAnyOrder("MİGROS alışverişi", "IŞIK Restaurant", "Farm box", "Chips");
+                .containsExactlyInAnyOrder("MİLPERA alışverişi", "IŞIK Restaurant", "Farm box", "Chips");
         // a subcategory matches only itself: neither its parent nor its siblings
         assertThat(find(null, null, null, organic, null, null)).containsExactly("Farm box");
         // still combined with the other criteria
         assertThat(find(null, JAN_01, null, food, null, null))
-                .containsExactlyInAnyOrder("MİGROS alışverişi", "Farm box");
+                .containsExactlyInAnyOrder("MİLPERA alışverişi", "Farm box");
     }
 
     @Test
@@ -113,10 +113,10 @@ class TransactionSpecificationsTests {
 
     @Test
     void searchIgnoresCaseIncludingTurkishLetters() {
-        for (String term : new String[] {"migros", "MIGROS", "Mİgros", "mıgros", "ALIŞVERİŞ"}) {
+        for (String term : new String[] {"milpera", "MILPERA", "Mİlpera", "mılpera", "ALIŞVERİŞ"}) {
             assertThat(find(null, null, null, null, null, term))
                     .as(term)
-                    .containsExactly("MİGROS alışverişi");
+                    .containsExactly("MİLPERA alışverişi");
         }
         assertThat(find(null, null, null, null, null, "ışık")).containsExactly("IŞIK Restaurant");
         assertThat(find(null, null, null, null, null, "restaurant")).containsExactly("IŞIK Restaurant");

@@ -1,57 +1,86 @@
 # Finance Tracker
 
-Personal finance tracker: Spring Boot REST API with a React front end (in progress).
+A personal finance tracker: keep accounts in several currencies, record income and expenses, import
+bank statements and see where the money goes. A Spring Boot REST API with a React front end, built
+entirely with free and open-source tools.
 
-## Requirements
+## Features
 
-- JDK 21
-- Node 22.22.2 or newer (front end)
-- Docker (PostgreSQL for development, Testcontainers for tests)
+- Registration and login; every user sees only their own data
+- Accounts (cash, bank, credit card, savings) with calculated balances and archiving
+- Income and expense categories with one level of subcategories and colours
+- Transactions with search, filters kept in the address, sorting, paging and totals of what is shown
+- Overview with this month's figures, monthly and category charts, one currency at a time
+- Bank statement (CSV) import with preview, duplicate detection and undo
+- Recurring transactions that are created when they fall due
+- Turkish and English interface; light, dark and system theme; usable on phones and with a keyboard
+- Demo data for trying it out
 
-## Front end
+## Technology
+
+| Part | Tools |
+|---|---|
+| Backend | Java 21, Spring Boot 4, Spring Security, Spring Data JPA (Hibernate), Maven |
+| Database | PostgreSQL 17, Flyway migrations |
+| Front end | React 19, TypeScript, Vite, React Router, TanStack Query, react-i18next, Recharts, Motion, Lucide icons |
+| API documentation | springdoc-openapi (Swagger UI) |
+| Tests | JUnit, Testcontainers, Vitest, Testing Library, ESLint, Prettier |
+
+<!--
+## Screenshots
+
+Add the images to docs/screenshots/ with these names, then remove the comment markers around this
+section.
+
+**Overview**
+
+![Overview](docs/screenshots/overview.png)
+
+**Transactions**
+
+![Transactions](docs/screenshots/transactions.png)
+
+**Accounts**
+
+![Accounts](docs/screenshots/accounts.png)
+
+**Statement import**
+
+![Statement import](docs/screenshots/import.png)
+
+**Recurring transactions**
+
+![Recurring transactions](docs/screenshots/recurring.png)
+
+**Overview, dark theme**
+
+![Overview, dark theme](docs/screenshots/overview-dark.png)
+-->
+
+## Quick start
+
+These steps start the application with a year of invented demo data, in a database of its own.
+
+**Requirements:** JDK 21, Node 22.22.2 or newer, and Docker (running).
+
+### 1. Get the code
 
 ```bash
-cd frontend
-npm ci
-npm run dev      # http://localhost:5173, forwards /api to the backend on port 8080
-npm test
-npm run lint
-npm run build
+git clone <repository-url> finance-tracker
+cd finance-tracker
 ```
 
-The interface is available in Turkish (default) and English. Screens so far: login and registration, an overview (balance and this month's figures, monthly and
-category charts, recent transactions, one currency at a time), accounts (balance,
-archive, delete), categories (expense and income tabs, subcategories, colours) and transactions
-(table, filters kept in the address so a link can be shared, sorting, paging, add/edit/delete) recurring transactions (pause, edit, run now) and a statement import wizard (drag and drop, preview with skipped and rejected rows,
-undo; sample files with made-up data in `frontend/public/samples/`).
+### 2. Create the signing secret (once)
 
-## Setup
-
-The backend needs a `JWT_SECRET` of at least 32 bytes. Generate one into `.env` (git-ignored),
-from the repository root:
+The backend needs a `JWT_SECRET` of at least 32 bytes. This writes a random one into `.env`, which is
+git-ignored:
 
 ```bash
 printf '\nJWT_SECRET=%s\n' "$(openssl rand -base64 48)" >> .env
 chmod 600 .env
 ```
 
-The database settings have local defaults. To change them, add the variables listed in
-`.env.example` to `.env`. PostgreSQL applies the password only when its volume is first created.
-
-## Run
-
-```bash
-docker compose up -d db
-set -a; source .env; set +a
-cd backend && ./mvnw spring-boot:run
-curl http://localhost:8080/actuator/health
-```
-
-## Demo data
-
-A year of invented data for a demo user: accounts in TRY and USD, over 150 transactions and a few
-recurring rules. It runs only with the `demo` profile (never together with `prod` or `production`).
-Use a separate database so it never mixes with your own data:
+### 3. Start the database and the backend with demo data
 
 ```bash
 set -a; source .env; set +a                 # for JWT_SECRET
@@ -63,13 +92,56 @@ export DEMO_PASSWORD
 cd backend && SPRING_PROFILES_ACTIVE=demo ./mvnw spring-boot:run
 ```
 
-Sign in as `demo@example.com` with that password. Stop your normal backend first (both use port 8080).
-Seeding is skipped if the demo user already exists. An older demo keeps its old data until you
-throw it away. To do that:
-`docker compose -p finance-demo down -v`. The `read` line is for zsh; in bash use
-`read -rsp "Demo password: " DEMO_PASSWORD`.
+The `read` line is for zsh; in bash use `read -rsp "Demo password: " DEMO_PASSWORD`.
+The log says `Demo data created for demo@example.com` when it is ready.
 
-## Authentication
+### 4. Start the front end (in a second terminal)
+
+```bash
+cd frontend
+npm ci
+npm run dev      # http://localhost:5173, forwards /api to the backend on port 8080
+```
+
+### 5. Sign in
+
+Open http://localhost:5173 and sign in as `demo@example.com` with the password you chose. You get
+accounts in TRY and USD, over 150 transactions and a few recurring rules.
+
+The demo runs only with the `demo` profile, never together with `prod` or `production`. Seeding is
+skipped if the demo user already exists, so an older demo keeps its old data. To throw it away:
+`docker compose -p finance-demo down -v`.
+
+### Using it with your own data
+
+Stop the demo backend (both use port 8080), open a new terminal so that the demo settings are gone,
+and run:
+
+```bash
+docker compose up -d db
+set -a; source .env; set +a
+cd backend && ./mvnw spring-boot:run
+curl http://localhost:8080/actuator/health   # from another terminal
+```
+
+Then register in the front end. The database settings have local defaults; to change them, add the
+variables listed in `.env.example` to `.env`. PostgreSQL applies the password only when its volume is
+first created.
+
+### Tests and checks
+
+```bash
+cd backend && ./mvnw verify                      # needs a running Docker daemon
+cd frontend && npm test && npm run lint && npm run build
+```
+
+## API documentation
+
+With the backend running: Swagger UI at http://localhost:8080/swagger-ui.html, OpenAPI document at
+http://localhost:8080/v3/api-docs. All paths start with `/api/v1`, and errors are returned as problem
+details (`application/problem+json`).
+
+### Authentication
 
 - `POST /api/v1/auth/register` with `email`, `password` (8+ characters), `displayName`, and optional `locale` (`en` default, or `tr`) for the default categories
 - `POST /api/v1/auth/login` returns an access token valid for one hour
@@ -77,18 +149,18 @@ throw it away. To do that:
 
 In Swagger UI use the "Authorize" button to set the token.
 
-## Accounts
+### Accounts
 
 `GET|POST /api/v1/accounts`, `GET|PUT|DELETE /api/v1/accounts/{id}`. Users only see their own accounts.
 The currency (ISO 4217) is fixed at creation. Amounts are returned as strings with two decimals.
 `GET /api/v1/accounts/{id}/balance` returns opening balance + income - expenses (all dates).
 
-## Categories
+### Categories
 
 `GET|POST /api/v1/categories` (`?type=INCOME|EXPENSE`), `GET|PUT|DELETE /api/v1/categories/{id}`.
 One level of subcategories is allowed, with the same type as the parent. The type is fixed at creation.
 
-## Transactions
+### Transactions
 
 `POST /api/v1/transactions`, `GET|PUT|DELETE /api/v1/transactions/{id}`. The amount is positive with
 at most two decimals; `type` (`INCOME`/`EXPENSE`) gives the direction and must match the category.
@@ -103,7 +175,7 @@ An account with transactions cannot be deleted (409, `code: ACCOUNT_HAS_TRANSACT
 with `PUT /api/v1/accounts/{id}` instead. Archived accounts accept no new transactions
 (409, `code: ACCOUNT_ARCHIVED`).
 
-## Reports
+### Reports
 
 All are grouped by currency; amounts of different currencies are never added.
 
@@ -116,7 +188,7 @@ All are grouped by currency; amounts of different currencies are never added.
 Each accepts `accountId`, `currency` and `categoryId` (including subcategories). The summary also takes
 `type`, `q` and `recurringRuleId`, with the same meaning as in the transaction listing.
 
-## Bank statement formats (CSV)
+### Bank statement formats (CSV)
 
 Profiles are defined in `backend/src/main/resources/import-profiles.yml`.
 
@@ -140,7 +212,7 @@ Importing a file twice adds nothing; identical lines within a file are all kept.
 Rejected files and rows carry a stable `code` (for example `NO_HEADER_ROW`, `INVALID_DATE`).
 Keep real statements in `imports/` (git-ignored).
 
-## Recurring transactions
+### Recurring transactions
 
 `GET|POST /api/v1/recurring`, `GET|PUT|DELETE /api/v1/recurring/{id}`. `frequency` is `DAILY`, `WEEKLY`,
 `MONTHLY` or `YEARLY`, every `interval` units (1-365), from `startDate` to an optional `endDate`.
@@ -151,7 +223,43 @@ missed ones; `POST /api/v1/recurring/{id}/run` does it immediately. "Today" is d
 `app.time-zone` (default `Europe/Istanbul`, override with `APP_TIME_ZONE`). Dates that fall due while
 the account is archived are skipped.
 
+## Architecture and design decisions
+
+`backend/` is organised by feature (`account`, `transaction`, `report`, `importer`, `recurring`, …),
+each with its controller, service and repository. `frontend/src/features/` mirrors this. Flyway owns
+the database schema; Hibernate only validates it.
+
+- **Currencies are kept apart.** The currency belongs to the account. Reports and totals are grouped
+  by currency, and amounts of different currencies are never added; there is no conversion.
+- **Money is `BigDecimal`.** Stored as `NUMERIC(19,4)` and sent as strings, so that no value passes
+  through floating point. An amount is positive; the transaction type gives its direction. Balances
+  are calculated, not stored.
+- **Errors are problem details.** Cases a client must tell apart carry a stable `code`; the front end
+  maps codes and statuses to its own translated texts instead of showing server messages.
+- **Authentication is stateless.** Passwords are hashed with BCrypt; a login returns an HS256 JWT
+  that is valid for one hour. Every query is restricted to the user in the token.
+- **CSV import has two steps.** A preview shows what would happen, then a commit of the same file
+  imports the new rows. Each row gets a hash, so importing a file twice adds nothing, and an import
+  can be undone as a whole. Bank formats are configuration, not code.
+- **Recurring rules are safe to run repeatedly.** A generator runs at startup and hourly. A database
+  constraint allows one transaction per rule and date, so nothing is created twice. Dates are
+  anchored to the start date, which handles month ends.
+
 ## Known limitations
+
+### Before exposing it to others
+
+This is set up for local use. There is no production configuration or application image yet.
+
+- The front end keeps the access token in `localStorage`, so a script injected into the page (XSS)
+  could read it. There is no refresh token: the session ends after one hour.
+- Swagger UI and the OpenAPI document are open without signing in. Turn them off in production
+  (`springdoc.swagger-ui.enabled=false`, `springdoc.api-docs.enabled=false`).
+- The default database password in `docker-compose.yml` is for local development only (the port is
+  bound to `127.0.0.1`). Set your own anywhere else.
+- Login attempts are not rate limited.
+
+### Behaviour
 
 - A transaction entered by hand is not recognised as a duplicate of the same line imported later.
 - Deleting an imported transaction and importing the file again brings it back.
@@ -160,19 +268,7 @@ the account is archived are skipped.
 - Imported transactions have no category.
 - Recurring transactions are only created while the application is running (it catches up at start).
 - Amounts are limited to two decimals, and there is no currency conversion or transfer between accounts.
-- Login attempts are not rate limited; add that before exposing the application to the internet.
-- The front end keeps the access token in `localStorage`, so a script injected into the page (XSS)
-  could read it. There is no refresh token: the session ends after one hour.
 
-## Test
+## License
 
-```bash
-cd backend && ./mvnw verify   # requires a running Docker daemon
-```
-
-## API documentation
-
-With the backend running: Swagger UI at http://localhost:8080/swagger-ui.html,
-OpenAPI document at http://localhost:8080/v3/api-docs.
-
-Errors are returned as problem details (`application/problem+json`).
+[MIT](LICENSE)

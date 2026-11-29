@@ -5,8 +5,14 @@ dist/
 
 # Local configuration and secrets
 .env
+.env.*
+!.env.example
 *.local
+application-local.*
 .claude/settings.local.json
+
+# Logs
+*.log
 
 # IDE and OS
 .idea/
