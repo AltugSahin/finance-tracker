@@ -12,13 +12,13 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.data.jpa.domain.Specification;
 
-final class TransactionSpecifications {
+public final class TransactionSpecifications {
 
     private TransactionSpecifications() {
     }
 
     /** The user restriction is always applied; filter fields only when present. */
-    static Specification<Transaction> matching(Long userId, TransactionFilter filter) {
+    public static Specification<Transaction> matching(Long userId, TransactionFilter filter) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(cb.equal(root.get("userId"), userId));

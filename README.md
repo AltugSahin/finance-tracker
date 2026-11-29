@@ -112,7 +112,8 @@ All are grouped by currency; amounts of different currencies are never added.
   Subcategories are added to their parent; with `categoryId` the category and its subcategories are
   listed separately.
 
-Each accepts `accountId`, `currency` and `categoryId` (including subcategories).
+Each accepts `accountId`, `currency` and `categoryId` (including subcategories). The summary also takes
+`type`, `q` and `recurringRuleId`, with the same meaning as in the transaction listing.
 
 ## Bank statement formats (CSV)
 

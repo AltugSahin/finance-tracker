@@ -74,6 +74,48 @@ class ReportIntegrationTests extends AbstractIntegrationTest {
     }
 
     @Test
+    void summaryTakesTheListingCriteria() throws UnsupportedEncodingException {
+        // type
+        assertThat(report("summary?currency=TRY&type=INCOME&from=2026-01-01&to=2026-12-31"))
+                .bodyJson()
+                .isStrictlyEqualTo("""
+                        [{"currency": "TRY", "income": "1000.00", "expense": "0.00", "net": "1000.00"}]
+                        """);
+        // text of a description or note, Turkish aware; each currency stays listed
+        assertThat(post(owner, "/api/v1/transactions", """
+                {"accountId": %d, "type": "EXPENSE", "amount": 12.5, "date": "2026-04-01",
+                 "note": "IŞIK kafe"}
+                """.formatted(lira))).hasStatus(201);
+        assertThat(report("summary?q=ışık"))
+                .bodyJson()
+                .isStrictlyEqualTo("""
+                        [
+                          {"currency": "TRY", "income": "0.00", "expense": "12.50", "net": "-12.50"},
+                          {"currency": "USD", "income": "0.00", "expense": "0.00", "net": "0.00"}
+                        ]
+                        """);
+        // what a recurring rule created
+        MvcTestResult rule = post(owner, "/api/v1/recurring", """
+                {"accountId": %d, "type": "EXPENSE", "amount": 40, "frequency": "MONTHLY",
+                 "startDate": "2026-01-31", "endDate": "2026-02-28"}
+                """.formatted(dollar));
+        long ruleId = JsonPath.<Number>read(rule.getResponse().getContentAsString(), "$.id").longValue();
+        assertThat(post(owner, "/api/v1/recurring/" + ruleId + "/run", "")).hasStatusOk();
+        assertThat(report("summary?currency=USD&recurringRuleId=" + ruleId))
+                .bodyJson()
+                .isStrictlyEqualTo("""
+                        [{"currency": "USD", "income": "0.00", "expense": "80.00", "net": "-80.00"}]
+                        """);
+        // another user's rule id finds nothing
+        assertThat(mvc.get().uri("/api/v1/reports/summary?recurringRuleId=" + ruleId)
+                .header(HttpHeaders.AUTHORIZATION, newUserAuthorization()))
+                .hasStatusOk()
+                .bodyJson()
+                .isStrictlyEqualTo("[]");
+        assertThat(report("summary?type=NOPE")).hasStatus(400);
+    }
+
+    @Test
     void monthlyHasTwelveMonthsWithCorrectBoundaries() {
         assertThat(report("monthly?year=2026"))
                 .hasStatusOk()
