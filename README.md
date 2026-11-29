@@ -1,5 +1,7 @@
 # Finance Tracker
 
+[![CI](https://github.com/AltugSahin/finance-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/AltugSahin/finance-tracker/actions/workflows/ci.yml)
+
 A personal finance tracker: keep accounts in several currencies, record income and expenses, import
 bank statements and see where the money goes. A Spring Boot REST API with a React front end, built
 entirely with free and open-source tools.
@@ -146,6 +148,9 @@ first created.
 cd backend && ./mvnw verify                      # needs a running Docker daemon
 cd frontend && npm test && npm run lint && npm run build
 ```
+
+GitHub Actions runs the same checks for every pull request and every push to `main`
+(`.github/workflows/ci.yml`).
 
 ## API documentation
 
