@@ -1,7 +1,8 @@
+import { Archive, ArchiveRestore, Pencil, Trash2 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Amount } from '../../components/ui/Amount'
-import { Button } from '../../components/ui/Button'
+import { IconButton } from '../../components/ui/IconButton'
 import { Skeleton } from '../../components/ui/Skeleton'
 import { accountKeys, fetchBalance, type Account } from './accountsApi'
 
@@ -18,6 +19,8 @@ export function AccountCard({ account, onEdit, onArchive, onDelete }: AccountCar
     queryKey: accountKeys.balance(account.id),
     queryFn: () => fetchBalance(account.id),
   })
+
+  const archiveLabel = account.archived ? t('accounts.unarchive') : t('accounts.archive')
 
   return (
     <li className="card account" aria-label={account.name}>
@@ -37,16 +40,26 @@ export function AccountCard({ account, onEdit, onArchive, onDelete }: AccountCar
         {balance.isError && <span className="field__error">{t('accounts.balanceFailed')}</span>}
         {balance.data && <Amount value={balance.data.balance} currency={account.currency} />}
       </div>
-      <div className="actions">
-        <Button variant="secondary" onClick={onEdit}>
-          {t('common.edit')}
-        </Button>
-        <Button variant="secondary" onClick={onArchive}>
-          {account.archived ? t('accounts.unarchive') : t('accounts.archive')}
-        </Button>
-        <Button variant="danger" onClick={onDelete}>
-          {t('common.delete')}
-        </Button>
+      <div className="actions actions--end">
+        <IconButton
+          icon={Pencil}
+          label={t('common.edit')}
+          tooltip={t('common.edit')}
+          onClick={onEdit}
+        />
+        <IconButton
+          icon={account.archived ? ArchiveRestore : Archive}
+          label={archiveLabel}
+          tooltip={archiveLabel}
+          onClick={onArchive}
+        />
+        <IconButton
+          icon={Trash2}
+          danger
+          label={t('common.delete')}
+          tooltip={t('common.delete')}
+          onClick={onDelete}
+        />
       </div>
     </li>
   )

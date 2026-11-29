@@ -1,3 +1,4 @@
+import { ArrowLeft, Check, FileSearch } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Amount } from '../../components/ui/Amount'
@@ -55,7 +56,9 @@ export function PreviewStep(props: PreviewStepProps) {
       </p>
 
       {lines.length === 0 ? (
-        <EmptyState title={t('statements.rows.noRows')}>{t('statements.file.hint')}</EmptyState>
+        <EmptyState icon={FileSearch} title={t('statements.rows.noRows')}>
+          {t('statements.file.hint')}
+        </EmptyState>
       ) : (
         <>
           <div className="chips" role="group" aria-label={t('statements.rows.filterLabel')}>
@@ -149,9 +152,11 @@ export function PreviewStep(props: PreviewStepProps) {
       )}
       <div className="actions actions--end">
         <Button variant="secondary" onClick={onBack} disabled={pending}>
+          <ArrowLeft size={18} aria-hidden="true" />
           {t('statements.back')}
         </Button>
         <Button onClick={onConfirm} disabled={pending || preview.newCount === 0}>
+          <Check size={18} aria-hidden="true" />
           {pending
             ? t('statements.confirming')
             : t('statements.confirm', { count: preview.newCount })}

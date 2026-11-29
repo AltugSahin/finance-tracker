@@ -289,6 +289,22 @@ describe('pause, resume and delete', () => {
   })
 })
 
+describe('link to the transactions', () => {
+  it('is on every card without running the rule first', async () => {
+    open([rent, { ...salary, active: false }])
+    await card('Örnek kira')
+
+    expect(screen.getByRole('link', { name: 'Örnek kira: işlemlerde gör' })).toHaveAttribute(
+      'href',
+      '/transactions?rule=100',
+    )
+    expect(screen.getByRole('link', { name: 'Örnek maaş: işlemlerde gör' })).toHaveAttribute(
+      'href',
+      '/transactions?rule=101',
+    )
+  })
+})
+
 describe('run now', () => {
   const due = { ...rent, nextRunDate: '2020-01-31' }
 
@@ -301,19 +317,18 @@ describe('run now', () => {
     await press('Örnek kira: Şimdi çalıştır')
 
     expect(await screen.findByText(/3 işlem oluşturuldu\./)).toBeInTheDocument()
-    const link = screen.getByRole('link', { name: 'Örnek kira: oluşturulan işlemleri gör' })
+    const link = screen.getByRole('link', { name: 'Örnek kira: işlemlerde gör' })
     expect(link).toHaveAttribute('href', '/transactions?rule=100')
     expect(api.sent('POST', '/recurring/100/run')).toHaveLength(1)
   })
 
-  it('says when nothing is due, without a link', async () => {
+  it('says when nothing is due', async () => {
     open([due], { 'POST /recurring/100/run': [200, { created: 0, nextRunDate: '2099-01-31' }] })
     await card('Örnek kira')
 
     await press('Örnek kira: Şimdi çalıştır')
 
     expect(await screen.findByText('Vadesi gelen işlem yok.')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: /oluşturulan işlemleri gör/ })).toBeNull()
   })
 
   it.each([

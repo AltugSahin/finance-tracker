@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { Plus } from 'lucide-react'
+import { Plus, Wallet } from 'lucide-react'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { CardSkeletons } from '../../components/ui/CardSkeletons'
@@ -72,7 +72,9 @@ export function AccountsPage() {
       )}
       {accounts.data?.length === 0 && (
         <div className="card card--static">
-          <EmptyState title={t('home.noAccounts')}>{t('accounts.emptyHint')}</EmptyState>
+          <EmptyState icon={Wallet} title={t('home.noAccounts')}>
+            {t('accounts.emptyHint')}
+          </EmptyState>
         </div>
       )}
       {open.length > 0 && cards(open)}

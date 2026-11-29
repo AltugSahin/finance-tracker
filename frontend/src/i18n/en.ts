@@ -268,6 +268,7 @@ export const en: typeof tr = {
       again: 'Upload another file',
     },
     history: {
+      emptyHint: 'The files you import are listed here, and you can undo them.',
       title: 'Past imports',
       empty: 'No imports yet.',
       counts: '{{imported}} added, {{skipped}} skipped',
@@ -313,7 +314,7 @@ export const en: typeof tr = {
     created_other: '{{count}} transactions created.',
     nothingDue: 'Nothing is due.',
     viewCreated: 'See in transactions',
-    viewOf: '{{name}}: see the created transactions',
+    viewOf: '{{name}}: see in transactions',
     actionOf: '{{name}}: {{action}}',
     form: {
       frequency: 'Frequency',

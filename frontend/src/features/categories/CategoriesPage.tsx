@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus } from 'lucide-react'
+import { Pencil, Plus, Tags, Trash2 } from 'lucide-react'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Button } from '../../components/ui/Button'
+import { IconButton } from '../../components/ui/IconButton'
 import { CardSkeletons } from '../../components/ui/CardSkeletons'
 import { Dialog } from '../../components/ui/Dialog'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -47,28 +48,26 @@ export function CategoriesPage() {
       <span className="category-row__name">{category.name}</span>
       <div className="actions">
         {canHaveChildren && (
-          <Button
-            variant="secondary"
-            aria-label={t('categories.addChildOf', { name: category.name })}
+          <IconButton
+            icon={Plus}
+            label={t('categories.addChildOf', { name: category.name })}
+            tooltip={t('categories.addChild')}
             onClick={() => dialog.show({ kind: 'create', parentId: category.id })}
-          >
-            {t('categories.addChild')}
-          </Button>
+          />
         )}
-        <Button
-          variant="secondary"
-          aria-label={t('categories.editOf', { name: category.name })}
+        <IconButton
+          icon={Pencil}
+          label={t('categories.editOf', { name: category.name })}
+          tooltip={t('common.edit')}
           onClick={() => dialog.show({ kind: 'edit', category })}
-        >
-          {t('common.edit')}
-        </Button>
-        <Button
-          variant="danger"
-          aria-label={t('categories.deleteOf', { name: category.name })}
+        />
+        <IconButton
+          icon={Trash2}
+          danger
+          label={t('categories.deleteOf', { name: category.name })}
+          tooltip={t('common.delete')}
           onClick={() => dialog.show({ kind: 'delete', category })}
-        >
-          {t('common.delete')}
-        </Button>
+        />
       </div>
     </div>
   )
@@ -98,7 +97,9 @@ export function CategoriesPage() {
         )}
         {categories.data && tree.length === 0 && (
           <div className="card card--static">
-            <EmptyState title={t('categories.empty')}>{t('categories.emptyHint')}</EmptyState>
+            <EmptyState icon={Tags} title={t('categories.empty')}>
+              {t('categories.emptyHint')}
+            </EmptyState>
           </div>
         )}
         {tree.length > 0 && (

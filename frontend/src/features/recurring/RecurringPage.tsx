@@ -3,7 +3,7 @@ import { AnimatePresence, domAnimation, LazyMotion, useReducedMotion } from 'mot
 import * as m from 'motion/react-m'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Plus } from 'lucide-react'
+import { Plus, Repeat } from 'lucide-react'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { Link } from 'react-router'
 import { Button } from '../../components/ui/Button'
@@ -53,7 +53,9 @@ export function RecurringPage() {
       <>
         {rules.data.length === 0 && (
           <div className="card card--static">
-            <EmptyState title={t('recurring.empty')}>{t('recurring.emptyHint')}</EmptyState>
+            <EmptyState icon={Repeat} title={t('recurring.empty')}>
+              {t('recurring.emptyHint')}
+            </EmptyState>
           </div>
         )}
         <LazyMotion features={domAnimation} strict>

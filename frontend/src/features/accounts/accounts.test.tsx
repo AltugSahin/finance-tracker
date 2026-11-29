@@ -36,6 +36,20 @@ const click = (scope: HTMLElement, name: string) =>
 
 beforeEach(() => localStorage.clear())
 
+/** Card actions are icons: each needs a name, a tooltip and a hidden picture. */
+describe('card actions', () => {
+  it('are named icon buttons', async () => {
+    open([wallet])
+    const item = await card('Şahsi cüzdan')
+
+    for (const name of ['Düzenle', 'Arşivle', 'Sil']) {
+      const button = within(item).getByRole('button', { name })
+      expect(button).toHaveAttribute('data-tooltip', name)
+      expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    }
+  })
+})
+
 describe('account list', () => {
   it('shows balance, currency and type, with archived accounts apart', async () => {
     open([wallet, old, dollars])

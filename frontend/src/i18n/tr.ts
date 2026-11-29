@@ -265,6 +265,7 @@ export const tr = {
       again: 'Başka dosya yükle',
     },
     history: {
+      emptyHint: 'İçe aktardığın dosyalar burada listelenir; istersen geri alabilirsin.',
       title: 'Geçmiş içe aktarmalar',
       empty: 'Henüz içe aktarma yok.',
       counts: '{{imported}} eklendi, {{skipped}} atlandı',
@@ -309,7 +310,7 @@ export const tr = {
     created_other: '{{count}} işlem oluşturuldu.',
     nothingDue: 'Vadesi gelen işlem yok.',
     viewCreated: 'İşlemlerde gör',
-    viewOf: '{{name}}: oluşturulan işlemleri gör',
+    viewOf: '{{name}}: işlemlerde gör',
     actionOf: '{{name}}: {{action}}',
     form: {
       frequency: 'Sıklık',

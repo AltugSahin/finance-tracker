@@ -1,3 +1,4 @@
+import { Eye, FileUp, Upload as UploadIcon } from 'lucide-react'
 import { useState, type DragEvent, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/Button'
@@ -80,8 +81,10 @@ export function UploadStep(props: UploadStepProps) {
         onDragLeave={() => setDragging(false)}
         onDrop={drop}
       >
+        <FileUp className="dropzone__icon" size={32} aria-hidden="true" />
         <p>{t('statements.file.drop')}</p>
         <label className="button button--secondary dropzone__choose">
+          <UploadIcon size={18} aria-hidden="true" />
           {t('statements.file.choose')}
           <input
             type="file"
@@ -141,6 +144,7 @@ export function UploadStep(props: UploadStepProps) {
       )}
       <div className="actions actions--end">
         <Button type="submit" disabled={pending || open.length === 0}>
+          <Eye size={18} aria-hidden="true" />
           {pending ? t('statements.previewing') : t('statements.preview')}
         </Button>
       </div>

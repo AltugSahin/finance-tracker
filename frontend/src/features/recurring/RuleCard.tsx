@@ -1,9 +1,11 @@
+import { ArrowRight, Pause, Pencil, Play, RotateCcw, Trash2 } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ApiError } from '../../api/client'
 import { Amount } from '../../components/ui/Amount'
 import { Button } from '../../components/ui/Button'
+import { IconButton } from '../../components/ui/IconButton'
 import { useToast } from '../../components/ui/toastContext'
 import { currentLanguage, type MessageKey } from '../../i18n'
 import { formatDate, today } from '../../lib/dates'
@@ -121,28 +123,47 @@ export function RuleCard({ rule, account, category, onEdit, onDelete }: RuleCard
       </dl>
       {archived && <p className="muted">{t('recurring.accountArchived')}</p>}
 
-      <div className="actions">
+      {/* Always there: what this rule has created so far */}
+      <Link
+        className="rule__link"
+        to={`/transactions?rule=${rule.id}`}
+        aria-label={t('recurring.viewOf', { name })}
+        viewTransition
+      >
+        {t('recurring.viewCreated')}
+        <ArrowRight size={16} aria-hidden="true" />
+      </Link>
+
+      <div className="actions rule__actions">
         <Button
+          variant="secondary"
           aria-label={label(t('recurring.run'))}
           disabled={!rule.active || archived || ended || run.isPending}
           onClick={() => run.mutate()}
         >
+          <Play size={18} aria-hidden="true" />
           {run.isPending ? t('recurring.running') : t('recurring.run')}
         </Button>
-        <Button
-          variant="secondary"
-          aria-label={label(t(rule.active ? 'recurring.pause' : 'recurring.resume'))}
+        <IconButton
+          icon={rule.active ? Pause : RotateCcw}
+          label={label(t(rule.active ? 'recurring.pause' : 'recurring.resume'))}
+          tooltip={t(rule.active ? 'recurring.pause' : 'recurring.resume')}
           disabled={toggle.isPending}
           onClick={() => toggle.mutate()}
-        >
-          {t(rule.active ? 'recurring.pause' : 'recurring.resume')}
-        </Button>
-        <Button variant="secondary" aria-label={label(t('common.edit'))} onClick={onEdit}>
-          {t('common.edit')}
-        </Button>
-        <Button variant="danger" aria-label={label(t('common.delete'))} onClick={onDelete}>
-          {t('common.delete')}
-        </Button>
+        />
+        <IconButton
+          icon={Pencil}
+          label={label(t('common.edit'))}
+          tooltip={t('common.edit')}
+          onClick={onEdit}
+        />
+        <IconButton
+          icon={Trash2}
+          danger
+          label={label(t('common.delete'))}
+          tooltip={t('common.delete')}
+          onClick={onDelete}
+        />
       </div>
 
       <div role="status">
@@ -150,16 +171,7 @@ export function RuleCard({ rule, account, category, onEdit, onDelete }: RuleCard
           <p className="rule__result">
             {run.data.created > 0
               ? t('recurring.created', { count: run.data.created })
-              : t('recurring.nothingDue')}{' '}
-            {run.data.created > 0 && (
-              <Link
-                to={`/transactions?rule=${rule.id}`}
-                aria-label={t('recurring.viewOf', { name })}
-                viewTransition
-              >
-                {t('recurring.viewCreated')}
-              </Link>
-            )}
+              : t('recurring.nothingDue')}
           </p>
         )}
       </div>
